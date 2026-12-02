@@ -181,6 +181,22 @@ test('the automation guide copies the connection phrase and tells when copying f
   expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('KB국민체크');
 });
 
+test('each chosen card gets its own phrase and instructions in the connection guide', async ({ page }) => {
+  await stubClipboard(page, true);
+  await page.goto('/?scenario=firstStart');
+  await next(page).click();
+  await page.getByRole('checkbox', { name: '신한카드 신용 · 문자' }).check();
+  await next(page).click();
+  await next(page).click();
+  await step(page, titles[3]);
+  await expect(page.getByText('KB국민체크', { exact: true })).toBeVisible();
+  await expect(page.getByText('KB국민카드 카드사용알림을 문자로 받도록 설정해주세요.')).toBeVisible();
+  await expect(page.getByText('신한카드', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^신한카드 카드사용알림을 문자로 받도록 설정해주세요\./)).toBeVisible();
+  await page.getByRole('button', { name: '신한카드 신용 · 문자 연결 문구 복사' }).click();
+  expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('신한카드');
+});
+
 test('a clipboard failure is reported instead of shown as copied', async ({ page }) => {
   await stubClipboard(page, false);
   await page.goto('/?scenario=firstStart');

@@ -68,6 +68,7 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
     public private(set) var lastReception: Date?
     public private(set) var lastAttempt: ReceptionAttempt?
     private var restoredDayBudget: Int?
+    private var recentMessage: RecentMessage?
 
     public var currentBudget: Int { restoredDayBudget ?? settings.dailyBudget }
 
@@ -196,6 +197,12 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
             lastAttempt = ReceptionAttempt(date: now, status: .ignored)
             return false
         }
+        let fingerprint = messageFingerprint(text)
+        if let recent = recentMessage, recent.fingerprint == fingerprint,
+           (0..<60).contains(now.timeIntervalSince(recent.date)) {
+            lastAttempt = ReceptionAttempt(date: now, status: .duplicate)
+            return false
+        }
         if case .approval(let amount) = event, amount > maximumMoney - current.total {
             lastAttempt = ReceptionAttempt(date: now, status: .overflow)
             throw LedgerError.amountOverflow
@@ -204,6 +211,7 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
         lastAttempt = ReceptionAttempt(date: now, status: changed ? .success : .ignored)
         if changed {
             lastReception = now
+            recentMessage = RecentMessage(fingerprint: fingerprint, date: now)
             recordCurrentDay()
         }
         return changed
@@ -270,7 +278,7 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case settings, firstDay, current, records, monthlyBudget, monthBudgets, onboardingCompleted, lastReception, lastAttempt, restoredDayBudget
+        case settings, firstDay, current, records, monthlyBudget, monthBudgets, onboardingCompleted, lastReception, lastAttempt, restoredDayBudget, recentMessage
     }
 
     public init(from decoder: Decoder) throws {
@@ -285,6 +293,7 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
         lastReception = try values.decodeIfPresent(Date.self, forKey: .lastReception)
         lastAttempt = try values.decodeIfPresent(ReceptionAttempt.self, forKey: .lastAttempt)
         restoredDayBudget = try values.decodeIfPresent(Int.self, forKey: .restoredDayBudget)
+        recentMessage = try values.decodeIfPresent(RecentMessage.self, forKey: .recentMessage)
         guard records.keys.allSatisfy(validDayKey),
               firstDay.map(validDayKey) ?? !onboardingCompleted,
               !onboardingCompleted || firstDay != nil,
@@ -306,6 +315,18 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
             }
         }
     }
+}
+
+struct RecentMessage: Codable, Equatable, Sendable {
+    let fingerprint: String
+    let date: Date
+}
+
+/// 원문 대신 저장하는 문자 지문. 같은 본문이면 같은 값.
+func messageFingerprint(_ text: String) -> String {
+    var hash: UInt64 = 0xcbf29ce484222325
+    for byte in text.utf8 { hash = (hash ^ UInt64(byte)) &* 0x100000001b3 }
+    return String(hash, radix: 16)
 }
 
 func dateFromKey(_ key: String, calendar: Calendar) -> Date? {

@@ -13,6 +13,9 @@ let current = (snapshot["ledger"] as! [String: Any])["current"] as! [String: Any
 check(current["total"] as? String == "9007199254740993")
 check(current["budget"] as? String == String(maximumMoney))
 check((snapshot["metadata"] as! [String: Any])["maximumMoney"] as? String == String(maximumMoney))
+let listed = ((snapshot["metadata"] as! [String: Any])["sources"] as! [[String: Any]]).first { $0["raw"] as? String == "shinhanCreditSMS" }!
+check(listed["isSupported"] as? Bool == true && listed["filterKeyword"] as? String == "신한카드")
+check(listed["instructions"] as? String == PaymentSource.shinhanCreditSMS.instructions)
 for invalid in ["0", "-1", "1.2", " ", " 1", "1 ", String(maximumMoney + 1)] {
     check(positiveMoney(invalid) == nil)
 }
@@ -101,6 +104,7 @@ check(rejection(["sources": ["kbCheckSMS", 3]]) == .settings && rejection(["sour
 // 브릿지가 원소를 Optional로 감싸 넘겨도 문자열이면 받아들인다
 let wrapped: [Any] = [Optional("kbCheckSMS") as Any]
 check(accepted(["sources": wrapped])?.settings.sources == [.kbCheckSMS])
+check(accepted(["sources": ["kbCheckSMS", "shinhanCreditSMS"]])?.settings.sources == [.kbCheckSMS, .shinhanCreditSMS])
 check(rejection(["finishOnboarding": "yes"]) == .settings)
 check(SettingsRejection.settings.message == LedgerBridgeState.invalidSettings)
 check(SettingsRejection.amount.message == LedgerError.invalidAmount.errorDescription)

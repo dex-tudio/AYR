@@ -319,7 +319,7 @@ final class LedgerPolicyTests: XCTestCase {
 
     func testReceptionAttemptContainsOnlySafeDateAndStatus() throws {
         let now = date("2026-11-04")
-        for status in [ReceptionStatus.success, .test, .ignored, .overflow, .notConfigured] {
+        for status in [ReceptionStatus.success, .test, .ignored, .overflow, .notConfigured, .duplicate] {
             let attempt = ReceptionAttempt(date: now, status: status)
             let data = try JSONEncoder().encode(attempt)
             let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])

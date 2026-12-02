@@ -53,7 +53,7 @@ export default function Onboarding() {
           <SourcePicker metadata={metadata} selected={draft.sources} onChange={sources => update({ sources })} />
           {draft.sources.length === 0 && <Text style={{ color: theme.exceeded, fontSize: 14 }}>연결할 결제 수단을 하나 골라주세요.</Text>}
         </Card>
-        <Text style={{ color: room.dim, fontSize: 14, lineHeight: 22 }}>지금은 {supportedTitles(metadata)}을(를) 연결할 수 있어요. 같은 결제가 두 번 더해지지 않도록 자동화는 하나만 만들어주세요.</Text>
+        <Text style={{ color: room.dim, fontSize: 14, lineHeight: 22 }}>지금은 {supportedTitles(metadata)}을(를) 연결할 수 있어요. 결제 수단마다 자동화를 하나씩만 만들어주세요.</Text>
       </>}
       {step === 3 && <DisplayGuide snapshot={snapshot} />}
       {step === 4 && <AutomationGuide snapshot={snapshot} />}
