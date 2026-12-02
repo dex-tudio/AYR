@@ -55,7 +55,59 @@ final class AYRCoreTests: XCTestCase {
     }
 
     func testOnlyConfirmedSourcesAreSupported() {
-        XCTAssertEqual(PaymentSource.allCases.filter(\.isSupported), [.kbCheckSMS])
+        XCTAssertEqual(
+            PaymentSource.allCases.filter(\.isSupported),
+            [.kbCheckSMS, .shinhanCreditSMS, .hyundaiCreditSMS, .hanaCreditSMS]
+        )
+    }
+
+    private let shinhanApproval = "[Web발신]\n신한카드(0000)승인 홍*동 12,345원(일시불)11/08 12:34 예시상점 누적123,456원"
+
+    func testParsesShinhanApprovalAndCancellation() {
+        XCTAssertEqual(parseShinhanMessage(shinhanApproval), .approval(12_345))
+        let multiline = "[Web발신]\n신한카드(0000)승인\n홍*동\n12,345원(일시불)\n11/08 12:34\n예시상점\n누적123,456원"
+        XCTAssertEqual(parseShinhanMessage(multiline), .approval(12_345))
+        XCTAssertEqual(parseShinhanMessage("신한카드(0000)승인 홍*동 360,000원(03개월)11/08 12:34 예시상점"), .approval(360_000))
+        XCTAssertEqual(parseShinhanMessage("[Web발신]\n신한카드 (0000) 매출취소 홍*동 12,345원 11/08 예시상점"), .cancellation(12_345))
+    }
+
+    func testRejectsUnknownShinhanMessages() {
+        XCTAssertNil(parseShinhanMessage("신한카드(0000)승인 거절 11/08 12:34 한도초과"))
+        XCTAssertNil(parseShinhanMessage("신한카드(0000)승인취소 홍*동 12,345원 11/08 12:34 예시상점")) // 미확인 형식
+        XCTAssertNil(parseShinhanMessage("신한카드(0000)승인 홍*동 USD 12.50 11/08 12:34 EXAMPLE"))
+    }
+
+    func testParsesHyundaiApproval() {
+        XCTAssertEqual(parseHyundaiMessage("현대 예시 승인\n홍*동\n11,000원 일시불\n11/08 12:34\n예시상점\n누적123,456원"), .approval(11_000))
+        XCTAssertEqual(parseHyundaiMessage("현대카드예시 승인 홍*동 10,000원 일시불 11/08 12:34 예시상점 누적123,456원"), .approval(10_000))
+        XCTAssertEqual(parseHyundaiMessage("현대 예시 승인\n홍*동\n360,000원 3개월\n11/08 12:34\n예시상점"), .approval(360_000))
+    }
+
+    func testRejectsHyundaiOverseasCancellationAndOtherCards() {
+        XCTAssertNil(parseHyundaiMessage("현대 예시 해외승인 홍*동님 11/08 12:34 JPY 2,000.00 EXAMPLE"))
+        XCTAssertNil(parseHyundaiMessage("현대 예시 승인취소\n홍*동\n11,000원 일시불\n11/08 12:34\n예시상점"))
+        XCTAssertNil(parseHyundaiMessage("[Web발신]\nKB국민체크(1234)\n홍*동님\n11/03 19:46\n5,100원\n현대예시점 사용"))
+    }
+
+    func testParsesHanaApprovalAndCancellation() {
+        XCTAssertEqual(parseHanaMessage("하나(0*0*) 홍*동님 일시불 100,000원 11/08 12:34 누적 238,000원 예시상점"), .approval(100_000))
+        XCTAssertEqual(parseHanaMessage("하나(0*0*) 홍*동님 일시불 100,000원 11/08 12:34 승인 예시상점"), .approval(100_000))
+        XCTAssertEqual(parseHanaMessage("하나(0*0*) 홍*동님 일시불취소 70,000원 11/08 12:34 누적 238,000원 예시상점"), .cancellation(70_000))
+        XCTAssertEqual(parseHanaMessage("하나(0*0*) 홍*동님 일시불 100,000원 11/08 12:34 승인취소 예시상점"), .cancellation(100_000))
+        XCTAssertNil(parseHanaMessage("하나(0*0*) 홍*동님 장기카드대출(카드론) 11/08 12:34 238,000원 승인 즉시승인"))
+    }
+
+    func testSettingsParseCreditCardSources() {
+        let shinhan = AppSettings(identity: .student, sources: [.shinhanCreditSMS])!
+        XCTAssertEqual(shinhan.parse(shinhanApproval), .approval(12_345))
+        XCTAssertNil(shinhan.parse(kbApproval))
+
+        XCTAssertEqual(PaymentSource.shinhanCreditSMS.testMessage, "신한카드 AYR테스트")
+        XCTAssertEqual(PaymentSource.hanaCreditSMS.testMessage, "하나( AYR테스트")
+        for source in [PaymentSource.shinhanCreditSMS, .hyundaiCreditSMS, .hanaCreditSMS] {
+            let settings = AppSettings(identity: .student, sources: [source])!
+            XCTAssertEqual(settings.parse(source.testMessage), .test)
+        }
     }
 
     func testApprovalsSumAndRejectNonPositive() {
