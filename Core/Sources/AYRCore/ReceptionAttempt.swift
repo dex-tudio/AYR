@@ -1,11 +1,12 @@
 import Foundation
 
 public enum ReceptionStatus: String, Codable, Equatable, Sendable {
-    case success, test, ignored, overflow, notConfigured
+    case success, test, ignored, overflow, notConfigured, duplicate
 
     public var message: String {
         switch self {
         case .success: "오늘 쓴 돈에 더했어요"
+        case .duplicate: "같은 문자가 1분 안에 다시 와서 한 번만 반영했어요."
         case .test: "확인용 문자가 도착했어요. 지출에는 더하지 않았어요."
         case .ignored: "지원하는 결제 문자가 아니어서 지출에 더하지 않았어요."
         case .overflow: "기록할 수 있는 최대 금액을 넘어 지출에 더하지 못했어요."
