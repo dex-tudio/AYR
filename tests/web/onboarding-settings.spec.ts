@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const next = (page: Page) => page.getByRole('button', { name: '다음', exact: true });
 const budget = (page: Page) => page.getByLabel('하루 기준 금액(원)');
-const kb = (page: Page) => page.getByRole('checkbox', { name: 'KB국민 체크카드 · 문자' });
+const kb = (page: Page) => page.getByRole('switch', { name: 'KB국민 체크카드 · 문자' });
 // Inactive tabs stay mounted but hidden; getByText also sees them, so text checks on tab content ask for the visible one.
 const shown = (page: Page, text: string) => page.getByText(text).filter({ visible: true });
 const step = (page: Page, title: string) => expect(page.getByRole('heading', { name: title })).toBeVisible();
@@ -146,8 +146,9 @@ test('the dark stamp stays readable and never covers the name or the budget line
 test('only the supported source can be chosen and an empty choice blocks the step', async ({ page }) => {
   await page.goto('/?scenario=firstStart');
   await next(page).click();
+  await expect(page.getByText('☑', { exact: false })).toHaveCount(0);
   await expect(kb(page)).toBeChecked();
-  const toss = page.getByRole('checkbox', { name: /토스뱅크/ });
+  const toss = page.getByRole('switch', { name: /토스뱅크/ });
   await expect(toss).toBeDisabled();
   await expect(page.getByText('준비 중', { exact: true })).toBeVisible();
   await toss.click({ force: true });
@@ -185,7 +186,7 @@ test('each chosen card gets its own phrase and instructions in the connection gu
   await stubClipboard(page, true);
   await page.goto('/?scenario=firstStart');
   await next(page).click();
-  await page.getByRole('checkbox', { name: '신한카드 신용 · 문자' }).check();
+  await page.getByRole('switch', { name: '신한카드 신용 · 문자' }).check();
   await next(page).click();
   await next(page).click();
   await step(page, titles[3]);
@@ -347,7 +348,7 @@ test('a saved list that holds an unsupported source can still be edited and save
   await openSettings(page, 'mixedSources');
   await page.getByRole('button', { name: '내 기준 바꾸기' }).click();
   await expect(kb(page)).toBeChecked();
-  await expect(page.getByRole('checkbox', { name: /토스뱅크/ })).not.toBeChecked();
+  await expect(page.getByRole('switch', { name: /토스뱅크/ })).not.toBeChecked();
   const save = page.getByRole('button', { name: '저장', exact: true });
   await expect(save).toBeEnabled();
   await page.getByRole('radio', { name: '학생' }).click();

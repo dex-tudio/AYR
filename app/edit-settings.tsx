@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 import { IdentityBudgetFields, MoneyField } from '../src/components/IdentityBudgetFields';
 import { ScreenFrame, useClose } from '../src/components/ScreenFrame';
 import { SourcePicker } from '../src/components/SourcePicker';
@@ -31,10 +31,11 @@ export default function EditSettings() {
         <Body>바꿔도 오늘 쓴 돈은 그대로예요.</Body>
       </Card>
       <Card title="월 예산">
-        <Pressable accessibilityRole="switch" accessibilityLabel="월 예산 직접 입력" aria-checked={draft.customMonthly}
-          onPress={() => update({ customMonthly: !draft.customMonthly })} style={styles.toggle}>
-          <Text style={{ color: theme.ink, fontSize: 16 }}>{draft.customMonthly ? '☑ ' : '☐ '}직접 입력</Text>
-        </Pressable>
+        <View style={styles.toggle}>
+          <Text style={{ color: theme.ink, fontSize: 16, flex: 1 }}>직접 입력</Text>
+          <Switch accessibilityLabel="월 예산 직접 입력" value={draft.customMonthly}
+            onValueChange={customMonthly => update({ customMonthly })} />
+        </View>
         {draft.customMonthly
           ? <MoneyField label="월 예산(원)" value={draft.monthlyBudget} onChange={monthlyBudget => update({ monthlyBudget })} />
           : <Body>하루 기준에 그 달의 일수를 곱해 정해요.</Body>}
@@ -53,5 +54,5 @@ export default function EditSettings() {
   </ScreenFrame>;
 }
 const styles = StyleSheet.create({
-  toggle: { minHeight: 44, justifyContent: 'center' }, nav: { flexDirection: 'row', gap: 12, alignItems: 'center', justifyContent: 'flex-end' },
+  toggle: { minHeight: 44, flexDirection: 'row', alignItems: 'center' }, nav: { flexDirection: 'row', gap: 12, alignItems: 'center', justifyContent: 'flex-end' },
 });
