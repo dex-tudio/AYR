@@ -125,10 +125,6 @@ export function identityDefault(metadata: AppSnapshot['metadata'], raw: string):
   return metadata.identities.find(item => item.raw === raw)?.defaultBudget ?? null;
 }
 const supportedRaws = (metadata: AppSnapshot['metadata']) => metadata.sources.filter(item => item.isSupported).map(item => item.raw);
-/** Titles of the sources that can be connected, for texts that must not hard-code a payment source. */
-export function supportedTitles(metadata: AppSnapshot['metadata']): string {
-  return metadata.sources.filter(item => item.isSupported).map(item => item.title).join(', ');
-}
 /** The form starts from saved settings. Saved sources that are not supported (SwiftUI allowed them) are dropped, so the form can be saved;
  *  if none is left it starts from the first supported one. */
 export function draftFromSettings(settings: NonNullable<AppSnapshot['ledger']>['settings'], metadata: AppSnapshot['metadata']): SettingsDraft {

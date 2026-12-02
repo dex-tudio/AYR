@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { PreviewLedger, bridgeMessages, storeMessages } from '../ledger/preview.ts';
 import type { PreviewScenario } from '../ledger/preview.ts';
 import type { AppSnapshot, SettingsRequest } from '../ledger/contracts.ts';
-import { assertSnapshotMoney, describeReception, draftFromSettings, identityDefault, settingsRequest, supportedTitles } from '../ledger/contracts.ts';
+import { assertSnapshotMoney, describeReception, draftFromSettings, identityDefault, settingsRequest } from '../ledger/contracts.ts';
 import { LedgerStore } from '../state/store.ts';
 import { runSystemAction } from '../state/actions.ts';
 import { watchActive } from '../state/polling.ts';
@@ -268,11 +268,6 @@ test('stored sources that are not supported are dropped from the draft so the fo
   assert.deepEqual(none.sources, ['kbCheckSMS']);
   assert.equal(none.customMonthly, true);
   assert.equal(none.monthlyBudget, '1500000');
-});
-
-test('supported source titles come from metadata', async () => {
-  const { metadata } = await new PreviewLedger().getSnapshot();
-  assert.equal(supportedTitles(metadata), 'KB국민 체크카드 · 문자, 신한카드 신용 · 문자, 현대카드 신용 · 문자, 하나카드 신용 · 문자');
 });
 
 test('a healthy read ends a recovery failure, so the damaged screen does not outlive the damage', async () => {
