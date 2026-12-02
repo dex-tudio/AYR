@@ -80,6 +80,9 @@ public enum PaymentEvent: Equatable, Sendable {
 /// 결제 수단 + 수신 경로. 수단마다 경로를 하나로 정해 같은 결제를 두 번 합산하지 않는다.
 public enum PaymentSource: String, CaseIterable, Codable, Sendable {
     case kbCheckSMS
+    case shinhanCreditSMS
+    case hyundaiCreditSMS
+    case hanaCreditSMS
     case tossNotification
 
     public static let testMarker = "AYR테스트"
@@ -87,18 +90,35 @@ public enum PaymentSource: String, CaseIterable, Codable, Sendable {
     public var title: String {
         switch self {
         case .kbCheckSMS: "KB국민 체크카드 · 문자"
+        case .shinhanCreditSMS: "신한카드 신용 · 문자"
+        case .hyundaiCreditSMS: "현대카드 신용 · 문자"
+        case .hanaCreditSMS: "하나카드 신용 · 문자"
         case .tossNotification: "토스뱅크 체크카드·토스페이 · 토스 알림"
         }
     }
 
-    /// 실제 형식을 확인한 수단만 선택할 수 있다.
-    public var isSupported: Bool { self == .kbCheckSMS }
+    /// 실제 형식을 확인한 수단만 선택할 수 있다(실기기 또는 공개 실문자·공식 예시).
+    public var isSupported: Bool { self != .tossNotification }
 
     /// 자동화 트리거에 거는 '포함' 필터 문구. 없으면 nil.
     public var filterKeyword: String? {
         switch self {
         case .kbCheckSMS: "KB국민체크"
+        case .shinhanCreditSMS: "신한카드"
+        case .hyundaiCreditSMS: "현대"
+        case .hanaCreditSMS: "하나("
         case .tossNotification: nil
+        }
+    }
+
+    /// 온보딩·설정에 보여 줄 수신 설정 안내.
+    public var instructions: String {
+        switch self {
+        case .kbCheckSMS: "KB국민카드 카드사용알림을 문자로 받도록 설정해주세요."
+        case .shinhanCreditSMS: "신한카드 카드사용알림을 문자로 받도록 설정해주세요. 앱 알림으로 받으면 알림이 실패한 결제만 문자로 와서 일부가 빠져요. 승인과 매출취소를 반영해요."
+        case .hyundaiCreditSMS: "현대카드 결제 알림을 문자로 받도록 설정해주세요. 국내 승인만 반영하고 취소·해외 결제는 반영하지 않아요."
+        case .hanaCreditSMS: "하나카드 이용알림을 카카오톡이 아닌 문자로 받도록 설정해주세요. 일시불 승인과 취소만 반영해요."
+        case .tossNotification: "준비 중"
         }
     }
 
@@ -110,6 +130,9 @@ public enum PaymentSource: String, CaseIterable, Codable, Sendable {
     public func parse(_ text: String) -> PaymentEvent? {
         switch self {
         case .kbCheckSMS: parseKBMessage(text)
+        case .shinhanCreditSMS: parseShinhanMessage(text)
+        case .hyundaiCreditSMS: parseHyundaiMessage(text)
+        case .hanaCreditSMS: parseHanaMessage(text)
         case .tossNotification: nil
         }
     }
@@ -200,6 +223,38 @@ public func parseKBMessage(_ text: String) -> PaymentEvent? {
     let amounts = lines.compactMap(wonAmount)
     guard amounts.count == 1 else { return nil }
     return .approval(amounts[0])
+}
+
+/// 줄바꿈·연속 공백을 공백 하나로 펴고 `[Web발신]` 표식을 뺀다. 카드사 문자는 한 줄/여러 줄 저장이 섞여 있다.
+func flattened(_ text: String) -> String {
+    text.replacingOccurrences(of: "[Web발신]", with: " ")
+        .replacingOccurrences(of: "[Web 발신]", with: " ")
+        .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+}
+
+/// 신한카드 신용 문자. 2026 공개 실문자 기반 예시, 실기기 미확인. 승인·매출취소만 해석한다.
+/// `신한카드(0000)승인 홍*동 12,345원(일시불)11/08 12:34 예시상점 누적123,456원`
+public func parseShinhanMessage(_ text: String) -> PaymentEvent? {
+    guard let match = flattened(text).firstMatch(of: #/^신한카드 ?\([0-9*]{4}\) ?(승인|매출취소) \S+ ([0-9,]+)원/#),
+          let amount = wonAmount("\(match.2)원") else { return nil }
+    return match.1 == "승인" ? .approval(amount) : .cancellation(amount)
+}
+
+/// 현대카드 신용 문자. 2026 공개 실문자 예시 2건, 실기기 미확인. 국내 승인(일시불·할부)만 해석한다.
+/// `현대 예시 승인 홍*동 11,000원 일시불 11/08 12:34 예시상점 누적123,456원`
+public func parseHyundaiMessage(_ text: String) -> PaymentEvent? {
+    guard let match = flattened(text).firstMatch(of: #/^현대.{0,20}?승인 (?:\S+ )?([0-9,]+)원 (?:일시불|[0-9]{1,2}개월)/#),
+          let amount = wonAmount("\(match.1)원") else { return nil }
+    return .approval(amount)
+}
+
+/// 하나카드 신용 문자. 하나카드 공식 예시 이미지, 줄바꿈·실기기 미확인. 일시불 승인·취소만 해석한다.
+/// `하나(0*0*) 홍*동님 일시불 100,000원 11/08 12:34 누적 238,000원 예시상점`
+public func parseHanaMessage(_ text: String) -> PaymentEvent? {
+    let flat = flattened(text)
+    guard let match = flat.firstMatch(of: #/^하나\([0-9*]{4}\) \S+ 일시불(취소)? ([0-9,]+)원/#),
+          let amount = wonAmount("\(match.2)원") else { return nil }
+    return match.1 != nil || flat.contains("승인취소") ? .cancellation(amount) : .approval(amount)
 }
 
 /// `5,100원`처럼 금액만 있는 줄. 0원 이하는 nil.

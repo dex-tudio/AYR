@@ -8,7 +8,7 @@ const kb = (page: Page) => page.getByRole('checkbox', { name: 'KB국민 체크�
 // Inactive tabs stay mounted but hidden; getByText also sees them, so text checks on tab content ask for the visible one.
 const shown = (page: Page, text: string) => page.getByText(text).filter({ visible: true });
 const step = (page: Page, title: string) => expect(page.getByRole('heading', { name: title })).toBeVisible();
-const titles = ['내 소비의 기준부터.', '어떻게 결제하나요?', '잠금화면에서 만나요.', '문자가 오면, 자동으로.', '이제 연결을 확인해요.'];
+const titles = ['님 정체가 뭐임?', '어떻게 결제하나요?', '잠금화면에서 만나요.', '문자가 오면, 자동으로.', '이제 연결을 확인해요.'];
 // expo-clipboard falls back to execCommand when writeText fails and only reports failure if that throws, so the failing stub blocks both.
 const stubClipboard = (page: Page, works: boolean) => page.addInitScript(ok => {
   if (!ok) document.execCommand = () => { throw new Error('blocked'); };
@@ -42,8 +42,8 @@ for (const [path, text] of [['/connection', 'KB국민체크'], ['/connection-che
       const ink = luminance(color), surface = luminance(background);
       return { color, background, contrast: (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05) };
     });
-    expect(colors.background).toBe('rgb(42, 48, 36)');
-    expect(colors.color).toBe('rgb(242, 243, 233)');
+    expect(colors.background).toBe('rgb(35, 32, 46)');
+    expect(colors.color).toBe('rgb(244, 242, 250)');
     expect(colors.contrast).toBeGreaterThanOrEqual(4.5);
   });
 }
@@ -52,7 +52,7 @@ test('a first start goes to onboarding and walks five steps with back and forwar
   await page.goto('/?scenario=firstStart');
   await step(page, titles[0]);
   await expect(page.getByTestId('ayr-preview-connected')).toBeVisible();
-  await expect(page.getByText('시작하기 1/5')).toBeVisible();
+  await expect(page.getByText('심문 1/5')).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await next(page).click();
   await step(page, titles[1]);
@@ -66,7 +66,7 @@ test('a first start goes to onboarding and walks five steps with back and forwar
   expect(await noOverflow(page)).toBe(true);
   await next(page).click();
   await step(page, titles[4]);
-  await expect(page.getByText('시작하기 5/5')).toBeVisible();
+  await expect(page.getByText('심문 5/5')).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await page.getByRole('button', { name: '이전' }).click();
   await step(page, titles[3]);
@@ -97,6 +97,50 @@ test('a new identity brings its default budget, and invalid budgets block the ne
   await page.getByRole('button', { name: '이전' }).click();
   await expect(budget(page)).toHaveValue('45000');
   await expect(page.getByRole('radio', { name: '취준생' })).toBeChecked();
+});
+
+test('picking an identity card shows its charge and stamps only that card as confirmed', async ({ page }) => {
+  await page.goto('/?scenario=firstStart');
+  await page.getByRole('radio', { name: '취준생' }).click();
+  const card = page.getByRole('radio', { name: '취준생' });
+  await expect(card.getByText('혐의: 스터디 카페 장기 투숙')).toBeVisible();
+  await expect(card.getByText('확인됨')).toBeVisible();
+  await expect(card.getByText('하루 기준 30,000원')).toBeVisible();
+  await expect(page.getByRole('radio', { name: '학생' }).getByText('혐의: 떡볶이 상습 섭취')).toBeVisible();
+  await expect(page.getByRole('radio', { name: '학생' }).getByText('확인됨')).toHaveCount(0);
+  await expect(page.getByText('확인됨')).toHaveCount(1);
+  await expect(page.getByText('기록은 이 폰 밖으로 안 나갑니다.')).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
+});
+
+test('the dark stamp stays readable and never covers the name or the budget line', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/?scenario=firstStart');
+  const card = page.getByRole('radio', { name: '취준생' });
+  await card.click();
+  const stamp = card.getByText('확인됨');
+  await expect(stamp).toBeVisible();
+  const contrast = await stamp.evaluate(element => {
+    const color = getComputedStyle(element).color;
+    let background = 'rgba(0, 0, 0, 0)';
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+      background = getComputedStyle(parent).backgroundColor;
+      if (background !== 'rgba(0, 0, 0, 0)') break;
+    }
+    const luminance = (rgb: string) => rgb.match(/\d+/g)!.slice(0, 3).map(Number).map(value => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    }).reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+    const ink = luminance(color), surface = luminance(background);
+    return (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05);
+  });
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+  const stampBox = (await stamp.boundingBox())!;
+  for (const text of ['취준생', '하루 기준 30,000원']) {
+    const box = (await card.getByText(text, { exact: true }).boundingBox())!;
+    const apart = stampBox.x >= box.x + box.width || box.x >= stampBox.x + stampBox.width || stampBox.y >= box.y + box.height || box.y >= stampBox.y + stampBox.height;
+    expect(apart, `${text} is covered by the stamp`).toBe(true);
+  }
 });
 
 test('only the supported source can be chosen and an empty choice blocks the step', async ({ page }) => {
@@ -135,6 +179,22 @@ test('the automation guide copies the connection phrase and tells when copying f
   await page.getByRole('button', { name: 'KB국민 체크카드 · 문자 연결 문구 복사' }).click();
   await expect(page.getByText('복사했어요.')).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('KB국민체크');
+});
+
+test('each chosen card gets its own phrase and instructions in the connection guide', async ({ page }) => {
+  await stubClipboard(page, true);
+  await page.goto('/?scenario=firstStart');
+  await next(page).click();
+  await page.getByRole('checkbox', { name: '신한카드 신용 · 문자' }).check();
+  await next(page).click();
+  await next(page).click();
+  await step(page, titles[3]);
+  await expect(page.getByText('KB국민체크', { exact: true })).toBeVisible();
+  await expect(page.getByText('KB국민카드 카드사용알림을 문자로 받도록 설정해주세요.')).toBeVisible();
+  await expect(page.getByText('신한카드', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^신한카드 카드사용알림을 문자로 받도록 설정해주세요\./)).toBeVisible();
+  await page.getByRole('button', { name: '신한카드 신용 · 문자 연결 문구 복사' }).click();
+  expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('신한카드');
 });
 
 test('a clipboard failure is reported instead of shown as copied', async ({ page }) => {
@@ -195,7 +255,7 @@ test('settings show the values and editing changes identity, budget and monthly 
   await expect(page.getByText('30,000원', { exact: true })).toBeVisible();
   await expect(page.getByText('하루 기준 × 그 달 일수', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: '오늘' }).click();
-  await expect(page.getByText('취준생 · 하루 기준 30,000원')).toBeVisible();
+  await expect(page.getByText('취준생 · 기준 30,000원')).toBeVisible();
   await expect(page.getByTestId('today-total')).toHaveText('32,400원');
 });
 
@@ -277,7 +337,7 @@ test('a failed recovery keeps the damaged state and can be retried', async ({ pa
   await page.getByRole('button', { name: '원본 보관 후 새로 시작' }).click();
   await expect(page.getByText('원본을 따로 보관하지 못해 새로 시작하지 않았어요. 기존 기록은 그대로 두었어요.')).toBeVisible();
   await expect(page.getByRole('heading', { name: '기록을 새로 시작할까요?' })).toHaveCount(0);
-  await expect(page.getByText('내 소비의 기준부터.')).toHaveCount(0);
+  await expect(page.getByText('님 정체가 뭐임?')).toHaveCount(0);
   await page.getByRole('button', { name: '원본 보관 후 새로 시작' }).click();
   await page.getByRole('button', { name: '원본 보관 후 새로 시작' }).click();
   await step(page, titles[0]);
@@ -304,4 +364,25 @@ test('a screen with a failed read shows the error with a retry and then its cont
   await page.getByRole('button', { name: '다시 불러오기' }).click();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByRole('link', { name: '연결 확인하기' })).toBeVisible();
+});
+
+test('settings can walk the onboarding again without losing records or pausing collection', async ({ page }) => {
+  await page.goto('/?scenario=default');
+  const total = await page.getByTestId('today-total').innerText();
+  await page.getByRole('tab', { name: '설정' }).click();
+  await page.getByRole('button', { name: '처음 설정 다시 하기' }).click();
+  await step(page, titles[0]);
+  await expect(page.getByText('심문 1/5')).toBeVisible();
+  // Leaving midway returns to settings and keeps the onboarding finished.
+  await page.getByRole('button', { name: '그만하기' }).click();
+  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '처음 설정 다시 하기' }).click();
+  await page.getByRole('radio', { name: '취준생' }).click();
+  for (const title of titles.slice(1)) {
+    await next(page).click();
+    await step(page, title);
+  }
+  await page.getByRole('button', { name: '시작하기', exact: true }).click();
+  await expect(page.getByTestId('today-total').filter({ visible: true })).toHaveText(total);
+  await expect(shown(page, '취준생 · 기준 30,000원')).toBeVisible();
 });

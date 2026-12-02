@@ -130,13 +130,13 @@ export function supportedTitles(metadata: AppSnapshot['metadata']): string {
   return metadata.sources.filter(item => item.isSupported).map(item => item.title).join(', ');
 }
 /** The form starts from saved settings. Saved sources that are not supported (SwiftUI allowed them) are dropped, so the form can be saved;
- *  if none is left it starts from the supported ones. */
+ *  if none is left it starts from the first supported one. */
 export function draftFromSettings(settings: NonNullable<AppSnapshot['ledger']>['settings'], metadata: AppSnapshot['metadata']): SettingsDraft {
   const supported = supportedRaws(metadata);
   const kept = settings.sources.filter(raw => supported.includes(raw));
   return {
     identity: settings.identity, dailyBudget: settings.dailyBudget, customMonthly: settings.monthlyBudget !== null,
-    monthlyBudget: settings.monthlyBudget ?? '', sources: kept.length > 0 ? kept : supported,
+    monthlyBudget: settings.monthlyBudget ?? '', sources: kept.length > 0 ? kept : supported.slice(0, 1),
   };
 }
 /** The request the user may send, or null while the form is invalid. Support comes from metadata, never from a JS list. */
@@ -160,7 +160,7 @@ type LedgerState = NonNullable<AppSnapshot['ledger']>;
 export function describeReception(ledger: LedgerState): { text: string; success: boolean; at: string | null } {
   const attempt = ledger.lastAttempt;
   if (attempt) {
-    return { text: attempt.message, success: attempt.status === 'success' || attempt.status === 'test', at: `마지막 문자 도착: ${formatInstant(attempt.date)}` };
+    return { text: attempt.message, success: ['success', 'test', 'duplicate'].includes(attempt.status), at: `마지막 문자 도착: ${formatInstant(attempt.date)}` };
   }
   if (ledger.lastReception) {
     return { text: `마지막 연결: ${formatInstant(ledger.lastReception)} · 다음 문자부터 처리 결과도 함께 보여드려요.`, success: false, at: null };

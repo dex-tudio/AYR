@@ -12,8 +12,10 @@ let approval = "[Web발신]\nKB국민체크(1234)\n가*명님\n11/04 10:00\n100�
 if CommandLine.arguments.count == 4, CommandLine.arguments[1] == "worker" {
     do {
         let store = SpendingStore(directory: URL(fileURLWithPath: CommandLine.arguments[2]))
-        for _ in 0..<Int(CommandLine.arguments[3])! {
-            try store.modify { _ = try $0.receive(approval) }
+        for index in 0..<Int(CommandLine.arguments[3])! {
+            // 같은 본문은 1분 안에 한 번만 반영되므로 호출마다 가게 이름을 달리한다.
+            let unique = approval.replacingOccurrences(of: "가짜상점", with: "가짜상점\(getpid())-\(index)")
+            try store.modify { _ = try $0.receive(unique) }
         }
     } catch { exit(1) }
     exit(0)
@@ -174,7 +176,8 @@ do {
         try check(try Data(contentsOf: editableFile) == bytes, "stale removal leaves file intact")
         let fresh = try editable.read()
         try editable.modify { try $0.removeSpending(at: 1, expected: fresh.current) }
-        try editable.modify { _ = try $0.receive(approval) }
+        // 같은 본문은 1분 안에 한 번만 반영되므로 다른 시각의 결제 문자로 확인한다.
+        try editable.modify { _ = try $0.receive(approval.replacingOccurrences(of: "10:00", with: "10:01")) }
         try check(try editable.read().current.approvals == [100, 100], "repeated receipt is independently counted")
     }
     try run("midnight rejects old manual form and removal confirmation") {
@@ -214,7 +217,7 @@ do {
         try diagnostic.modify { try $0.addSpending(maximumMoney - 100, expectedDay: $0.current.day) }
         var receiveError: LedgerError?
         try diagnostic.modify {
-            do { _ = try $0.receive(approval) }
+            do { _ = try $0.receive(approval.replacingOccurrences(of: "10:00", with: "10:02")) }
             catch let error as LedgerError { receiveError = error }
         }
         try check(receiveError != nil, "caller receives expected failure after saving status")

@@ -31,6 +31,62 @@ final class SpendingLedgerTests: XCTestCase {
         XCTAssertEqual(summary.phraseCounts["아직은 여유 있네"], 1)
     }
 
+    private func onboardedLedger(_ now: Date) -> SpendingLedger {
+        var ledger = SpendingLedger(now: now, calendar: calendar)
+        ledger.completeOnboarding(now: now, calendar: calendar)
+        return ledger
+    }
+
+    func testSameMessageWithinSixtySecondsIsCountedOnce() throws {
+        let now = date("2026-11-04")
+        var ledger = onboardedLedger(now)
+        XCTAssertTrue(try ledger.receive(message(5_000), now: now, calendar: calendar))
+        XCTAssertFalse(try ledger.receive(message(5_000), now: now.addingTimeInterval(59), calendar: calendar))
+        XCTAssertEqual(ledger.current.total, 5_000)
+        XCTAssertEqual(ledger.lastAttempt, ReceptionAttempt(date: now.addingTimeInterval(59), status: .duplicate))
+        XCTAssertEqual(ledger.lastReception, now)
+    }
+
+    func testSameMessageAfterSixtySecondsIsCountedAgain() throws {
+        let now = date("2026-11-04")
+        var ledger = onboardedLedger(now)
+        XCTAssertTrue(try ledger.receive(message(5_000), now: now, calendar: calendar))
+        XCTAssertTrue(try ledger.receive(message(5_000), now: now.addingTimeInterval(60), calendar: calendar))
+        XCTAssertEqual(ledger.current.total, 10_000)
+    }
+
+    func testDifferentMessagesOneSecondApartAreBothCounted() throws {
+        let now = date("2026-11-04")
+        var ledger = onboardedLedger(now)
+        XCTAssertTrue(try ledger.receive(message(5_000), now: now, calendar: calendar))
+        XCTAssertTrue(try ledger.receive(message(3_000), now: now.addingTimeInterval(1), calendar: calendar))
+        XCTAssertEqual(ledger.current.total, 8_000)
+    }
+
+    func testDuplicateGuardSurvivesStorageRoundTrip() throws {
+        let now = date("2026-11-04")
+        var ledger = onboardedLedger(now)
+        try ledger.receive(message(5_000), now: now, calendar: calendar)
+        var restored = try JSONDecoder().decode(SpendingLedger.self, from: JSONEncoder().encode(ledger))
+        XCTAssertFalse(try restored.receive(message(5_000), now: now.addingTimeInterval(30), calendar: calendar))
+        XCTAssertEqual(restored.current.total, 5_000)
+        XCTAssertEqual(restored.lastAttempt?.status, .duplicate)
+    }
+
+    func testTestMessagesAreNeverTreatedAsDuplicates() throws {
+        let now = date("2026-11-04")
+        var ledger = onboardedLedger(now)
+        for offset in [0, 1] {
+            XCTAssertFalse(try ledger.receive("KB국민체크 AYR테스트", now: now.addingTimeInterval(Double(offset)), calendar: calendar))
+            XCTAssertEqual(ledger.lastAttempt?.status, .test)
+        }
+    }
+
+    func testMessageFingerprintIsStableAndDistinguishesText() {
+        XCTAssertEqual(messageFingerprint("a"), messageFingerprint("a"))
+        XCTAssertNotEqual(messageFingerprint("a"), messageFingerprint("b"))
+    }
+
     func testRolloverFoldsApprovalsAndFillsSkippedDaysWithHistoricBudget() throws {
         let start = date("2026-11-01")
         var ledger = SpendingLedger(now: start, calendar: calendar)
@@ -292,10 +348,10 @@ final class SpendingLedgerTests: XCTestCase {
         ledger.completeOnboarding(now: now, calendar: calendar)
         try ledger.addSpending(100, expectedDay: ledger.current.day, now: now, calendar: calendar)
         try ledger.receive(message(100), now: now, calendar: calendar)
-        try ledger.receive(message(100), now: now, calendar: calendar)
+        try ledger.receive(message(100), now: now.addingTimeInterval(60), calendar: calendar)
         XCTAssertEqual(ledger.current.approvals, [100, 100, 100])
         try ledger.removeSpending(at: 1, expected: ledger.current, now: now, calendar: calendar)
-        try ledger.receive(message(100), now: now, calendar: calendar)
+        try ledger.receive(message(100), now: now.addingTimeInterval(120), calendar: calendar)
         XCTAssertEqual(ledger.current.approvals, [100, 100, 100])
         XCTAssertEqual(ledger.records[ledger.current.day]?.total, 300)
         XCTAssertEqual(try JSONDecoder().decode(SpendingLedger.self, from: JSONEncoder().encode(ledger)), ledger)
