@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenFrame, useClose } from '../src/components/ScreenFrame';
-import { Alert, Body, Card } from '../src/components/ui';
+import { Alert, Body, Card, MoreLink } from '../src/components/ui';
 import { formatMoney } from '../src/ledger/contracts';
 import { useActiveRefresh, useLedger } from '../src/state/LedgerProvider';
 import { fonts, palette, useTheme } from '../src/theme';
@@ -96,7 +96,7 @@ export default function Spending() {
       </View>
       {BigInt(ledger.current.carriedTotal) > 0n && <Card title="합계로 남은 지출">
         <Text style={{ color: theme.secondary, fontSize: 16 }}>이전 합계 {formatMoney(ledger.current.carriedTotal)}</Text>
-        <Body>날짜나 시간대가 바뀌기 전에 합계로 남긴 기록이에요. 이 금액은 바꿀 수 없고, 위 지출만 하나씩 지울 수 있어요.</Body>
+        <Body>이 금액은 바꿀 수 없어요.</Body>
       </Card>}
       {failure?.source === 'remove' && <Alert title="반영하지 못했어요" message={failure.message} />}
       <Pressable accessibilityRole="button" onPress={() => router.push('/add-spending')}
@@ -104,8 +104,8 @@ export default function Spending() {
         <Text style={{ color: theme.limeInk, fontSize: 22, fontFamily: fonts.display, fontWeight: '400' }}>자백하기</Text>
       </Pressable>
       <View style={{ gap: 8 }}>
-        <Text style={{ color: palette(true).secondary, fontSize: 14, lineHeight: 22 }}>자동으로 더해졌든 직접 적었든, 위 목록의 지출은 지울 수 있어요. 합계로 남은 기록은 바꿀 수 없어요. 금액만 보관하며 지난 날짜의 지출은 수정할 수 없어요.</Text>
-        <Text style={{ color: palette(true).secondary, fontSize: 12, lineHeight: 20 }}>직접 적거나 지운 결제도 문자가 다시 오면 한 번 더 더해져요. 겹친 지출은 이 목록에서 지워주세요.</Text>
+        <Text style={{ color: palette(true).secondary, fontSize: 14, lineHeight: 22 }}>문자가 다시 오면 지운 지출도 다시 더해질 수 있어요.</Text>
+        <MoreLink topic="manual" color="#FFFFFF" />
       </View>
     </>}
   </ScreenFrame>;

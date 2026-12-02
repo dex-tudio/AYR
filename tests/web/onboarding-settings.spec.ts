@@ -229,7 +229,7 @@ test('finishing onboarding without any reception shows no connection success', a
   for (let index = 0; index < 4; index += 1) await next(page).click();
   await step(page, titles[4]);
   await expect(shown(page, '아직 도착한 결제 문자가 없어요')).toBeVisible();
-  await expect(page.getByText('연결 확인은 나중에 해도 돼요.')).toBeVisible();
+  await expect(page.getByText('나에게 보낸 문자로는 자동화가 실행되지 않을 수도 있어요.')).toBeVisible();
   await page.getByRole('button', { name: '시작하기', exact: true }).click();
   await expect(page.getByTestId('today-total')).toBeVisible();
   await expect(shown(page, '아직 도착한 결제 문자가 없어요')).toBeVisible();

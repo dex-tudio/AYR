@@ -2,7 +2,6 @@ import { Pressable, StyleSheet, Text, TextInput, useColorScheme, View } from 're
 import type { AppSnapshot } from '../ledger/contracts';
 import { formatMoney, positiveMoney } from '../ledger/contracts';
 import { fonts, useTheme } from '../theme';
-import { Body } from './ui';
 
 type Props = {
   metadata: AppSnapshot['metadata']; identity: string; budget: string;
@@ -56,7 +55,6 @@ export function IdentityBudgetFields({ metadata, identity, budget, onIdentity, o
       })}
     </View>
     <MoneyField label="하루 기준 금액(원)" value={budget} onChange={onBudget} />
-    <Body>신분을 바꾸면 하루 기준도 추천 금액으로 바뀌어요. 원하는 금액으로 다시 정할 수 있어요.</Body>
     {!valid && <Text style={{ color: theme.exceeded, fontSize: 14 }}>하루 기준은 1~{formatMoney(metadata.maximumMoney)} 사이의 숫자로 적어주세요.</Text>}
   </View>;
 }

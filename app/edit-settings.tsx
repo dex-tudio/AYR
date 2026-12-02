@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IdentityBudgetFields, MoneyField } from '../src/components/IdentityBudgetFields';
 import { ScreenFrame, useClose } from '../src/components/ScreenFrame';
 import { SourcePicker } from '../src/components/SourcePicker';
-import { Alert, Body, Button, Card } from '../src/components/ui';
+import { Alert, Body, Button, Card, MoreLink } from '../src/components/ui';
 import { formatMoney } from '../src/ledger/contracts';
 import { useActiveRefresh, useLedger } from '../src/state/LedgerProvider';
 import { useSettingsDraft } from '../src/state/useSettingsDraft';
@@ -28,7 +28,7 @@ export default function EditSettings() {
       <Card title="신분·하루 기준">
         <IdentityBudgetFields metadata={metadata} identity={draft.identity} budget={draft.dailyBudget}
           onIdentity={pickIdentity} onBudget={dailyBudget => update({ dailyBudget })} />
-        <Body>오늘 쓴 돈은 그대로 두고 한마디만 새 기준에 맞춰 바꿔요. 시간대를 바꿔 다시 보는 날짜에는 당시 기준을 사용하고, 새 기준은 이후 날짜부터 적용해요.</Body>
+        <Body>바꿔도 오늘 쓴 돈은 그대로예요.</Body>
       </Card>
       <Card title="월 예산">
         <Pressable accessibilityRole="switch" accessibilityLabel="월 예산 직접 입력" aria-checked={draft.customMonthly}
@@ -38,7 +38,7 @@ export default function EditSettings() {
         {draft.customMonthly
           ? <MoneyField label="월 예산(원)" value={draft.monthlyBudget} onChange={monthlyBudget => update({ monthlyBudget })} />
           : <Body>하루 기준에 그 달의 일수를 곱해 정해요.</Body>}
-        <Body>바꾼 예산은 이번 달부터 적용돼요. 지난달 예산은 그대로 두고, 직접 정한 금액은 다음 달에도 이어서 사용해요.</Body>
+        <MoreLink topic="budget" />
       </Card>
       <Card title="결제 수단">
         <SourcePicker metadata={metadata} selected={draft.sources} onChange={sources => update({ sources })} />
