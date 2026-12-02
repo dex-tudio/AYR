@@ -146,8 +146,8 @@ test('the dark stamp stays readable and never covers the name or the budget line
 test('only the supported source can be chosen and an empty choice blocks the step', async ({ page }) => {
   await page.goto('/?scenario=firstStart');
   await next(page).click();
-  await expect(page.getByText('☑', { exact: false })).toHaveCount(0);
   await expect(kb(page)).toBeChecked();
+  await expect(page.getByText('☑', { exact: false })).toHaveCount(0);
   const toss = page.getByRole('switch', { name: /토스뱅크/ });
   await expect(toss).toBeDisabled();
   await expect(page.getByText('준비 중', { exact: true })).toBeVisible();
@@ -230,7 +230,7 @@ test('finishing onboarding without any reception shows no connection success', a
   for (let index = 0; index < 4; index += 1) await next(page).click();
   await step(page, titles[4]);
   await expect(shown(page, '아직 도착한 결제 문자가 없어요')).toBeVisible();
-  await expect(page.getByText('나에게 보낸 문자로는 자동화가 실행되지 않을 수도 있어요.')).toBeVisible();
+  await expect(page.getByText('확인은 설정을 마친 뒤 다음 평소 결제 때 해도 돼요.', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: '시작하기', exact: true }).click();
   await expect(page.getByTestId('today-total')).toBeVisible();
   await expect(shown(page, '아직 도착한 결제 문자가 없어요')).toBeVisible();

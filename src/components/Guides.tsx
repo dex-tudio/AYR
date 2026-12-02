@@ -119,6 +119,6 @@ export function ConnectionCheck({ snapshot }: { snapshot: AppSnapshot }) {
         {ledger.lastAttempt?.status === 'test' && <Body small>미리보기 시뮬레이션이에요. 실제 문자 자동화 결과가 아니에요.</Body>}
       </>}
     </Card>
-    <Card><Body>나에게 보낸 문자로는 자동화가 실행되지 않을 수도 있어요.</Body><MoreLink topic="sms" /></Card>
+    <Card><Body>나에게 보낸 문자로는 자동화가 실행되지 않을 수도 있어요. 확인은 설정을 마친 뒤 다음 평소 결제 때 해도 돼요.</Body><MoreLink topic="sms" /></Card>
   </>;
 }
