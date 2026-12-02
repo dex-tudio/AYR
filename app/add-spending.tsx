@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { ScreenFrame, useClose } from '../src/components/ScreenFrame';
 import { formatMoney, positiveMoney } from '../src/ledger/contracts';
 import { useActiveRefresh, useLedger } from '../src/state/LedgerProvider';
-import { Alert, Body, Button, Card } from '../src/components/ui';
+import { Alert, Body, Button, Card, MoreLink } from '../src/components/ui';
 import { useTheme } from '../src/theme';
 
 export default function AddSpending() {
@@ -46,7 +46,8 @@ export default function AddSpending() {
         <Text style={{ color: theme.secondary, fontSize: 14 }}>1~{formatMoney(maximum)} 사이의 숫자로 적어주세요.</Text>
         {amount !== null && <Text testID="add-preview" style={{ color: theme.ink, fontSize: 16 }}>{formatMoney(amount)}을 더해요</Text>}
       </Card>
-      <Body>결제 문자가 오기 전에 직접 적으면 두 번 더해질 수 있어요. 겹친 지출은 오늘 지출 목록에서 지워주세요.</Body>
+      <Body>결제 문자가 오면 두 번 더해질 수 있어요.</Body>
+      <MoreLink topic="manual" />
       {dayChanged && <View accessibilityRole="alert">
         <Card title="날짜가 바뀌었어요">
           <Text style={{ color: theme.secondary, fontSize: 16 }}>적어둔 금액은 그대로예요. 오늘 쓴 돈에 더하려면 날짜를 다시 확인해주세요.</Text>

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import type { NoteTopic } from '../notes';
 import { fonts, useTheme } from '../theme';
 
 export function Card({ children, title }: { children: ReactNode; title?: string }) {
@@ -12,6 +14,15 @@ export function Card({ children, title }: { children: ReactNode; title?: string 
 export function Body({ children, small, testID }: { children: ReactNode; small?: boolean; testID?: string }) {
   const theme = useTheme();
   return <Text testID={testID} style={{ color: theme.secondary, fontSize: small ? 12 : 14, lineHeight: small ? 20 : 22 }}>{children}</Text>;
+}
+// Opens the notes screen with this topic's group on top.
+export function MoreLink({ topic, color }: { topic: NoteTopic; color?: string }) {
+  const theme = useTheme();
+  const router = useRouter();
+  return <Pressable accessibilityRole="link" accessibilityLabel="자세히" onPress={() => router.push({ pathname: '/notes', params: { topic } })}
+    style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
+    <Text style={{ color: color ?? theme.ink, fontSize: 14, textDecorationLine: 'underline' }}>자세히 ›</Text>
+  </Pressable>;
 }
 // A failure the user must see; role alert so a screen reader announces it.
 export function Alert({ title, message, onRetry }: { title?: string; message: string; onRetry?: () => void }) {

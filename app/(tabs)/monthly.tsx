@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FitAmount } from '../../src/components/FitAmount';
 import { MonthlyCalendar } from '../../src/components/MonthlyCalendar';
-import { Alert, Body, Button, Card } from '../../src/components/ui';
+import { Alert, Body, Button, Card, MoreLink } from '../../src/components/ui';
 import { convertAmount, monthBadge } from '../../src/fun';
 import { formatMoney, monthOffsets } from '../../src/ledger/contracts';
 import type { MonthViewState } from '../../src/ledger/contracts';
@@ -69,7 +69,8 @@ export default function Monthly() {
             <Text style={{ color: theme.ink, fontSize: 16, fontWeight: '700' }}>{item.days}일</Text>
           </View>)}
         </Card>
-        <Body small>기록을 시작하기 전과 아직 오지 않은 날은 비워둬요. 결제가 없는 날은 0원으로 보여요. 자동화가 꺼져 놓친 결제도 0원으로 보일 수 있어요. 기록은 최근 12개월만 보관해요.</Body>
+        <Body small>결제가 없는 날은 0원으로 보여요.</Body>
+        <MoreLink topic="storage" />
       </>}
     </ScrollView>
   </SafeAreaView>;

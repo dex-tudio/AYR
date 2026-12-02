@@ -8,7 +8,7 @@ import { runSystemAction } from '../state/actions';
 import { useActivePolling, useLedger } from '../state/LedgerProvider';
 import { useTheme } from '../theme';
 import { ReceptionStatus } from './ReceptionStatus';
-import { Body, Button, Card } from './ui';
+import { Body, Button, Card, MoreLink } from './ui';
 
 const web = Platform.OS === 'web';
 type Ledger = NonNullable<AppSnapshot['ledger']>;
@@ -50,7 +50,6 @@ export function DisplayGuide({ snapshot }: { snapshot: AppSnapshot }) {
       {web
         ? <Body>iPhone에서 가능한 기능이에요. 이 미리보기는 화면 디자인만 보여주고 실제 잠금화면에는 표시되지 않아요.</Body>
         : <Text style={{ color: theme.ink, fontSize: 16 }}>{snapshot.activityEnabled ? '✓ 잠금화면에 표시할 수 있어요' : '설정에서 허용해주세요'}</Text>}
-      <Body>설정을 마치면 앱을 열거나 결제 문자가 올 때 오늘 쓴 돈을 보여줘요. 실시간 표시는 최대 8시간 유지되고, 잠금화면에서도 최대 12시간 뒤 사라져요.</Body>
       {!web && snapshot.ledger?.onboardingCompleted && <Button label="잠금화면에서 보기" disabled={refreshing} onPress={() => void store.refreshActivity()} />}
       {!web && snapshot.activityNotice && <Text accessibilityRole="alert" style={{ color: theme.exceeded, fontSize: 14 }}>{snapshot.activityNotice}</Text>}
       <Opener label="AYR 설정 열기" action={() => Linking.openSettings()} failure="설정 앱을 열지 못했어요. 설정 앱에서 AYR을 직접 찾아 열어주세요."
@@ -60,7 +59,7 @@ export function DisplayGuide({ snapshot }: { snapshot: AppSnapshot }) {
       <Body>1. 잠금화면을 길게 누르고 사용자화를 선택하세요.</Body>
       <Body>2. 잠금화면 → 위젯 추가 → AYR을 선택하세요.</Body>
       <Body>3. 오늘 쓴 돈과 한마디가 보이는 위젯을 추가하세요.</Body>
-      <Body small>새날이 되면 0원부터 다시 보여줘요. 화면이 바뀌는 시점은 iOS가 정해 반영이 늦어질 수 있어요.</Body>
+      <MoreLink topic="display" />
     </Card>
   </>;
 }
@@ -90,12 +89,7 @@ export function AutomationGuide({ snapshot }: { snapshot: AppSnapshot }) {
       <Body>4. 동작에서 AYR 결제 처리를 추가하세요.</Body>
       <Body>5. 문자 본문에 단축어 입력의 메시지 본문을 연결하세요. 고정된 문구를 입력하지 마세요.</Body>
     </Card>}
-    <Card>
-      <Body>자동화는 단축어 앱에서 직접 만들어주세요. iOS 버전에 따라 메뉴 이름이 조금 다를 수 있어요. 같은 문자가 여러 자동화에 걸려도 1분 안에 다시 온 같은 문자는 한 번만 더해요.</Body>
-      <Body>문자 본문 전체를 전달하면 앱이 결제 수단과 금액을 확인해요. 단축어에서 금액을 따로 추출하지 않아도 돼요.</Body>
-      <Body>일정 금액 이상만 문자를 받으면 소액 결제가 빠져요. 카드사의 문자 알림 조건도 확인해주세요.</Body>
-      <Body>결제 문자와 금액, 가게 이름이 메모나 외부 서비스에 남지 않도록 다른 동작은 추가하지 마세요.</Body>
-    </Card>
+    <Card><Body>AYR 결제 처리 말고 다른 동작은 추가하지 마세요.</Body><MoreLink topic="sms" /></Card>
   </>;
 }
 
@@ -125,9 +119,6 @@ export function ConnectionCheck({ snapshot }: { snapshot: AppSnapshot }) {
         {ledger.lastAttempt?.status === 'test' && <Body small>미리보기 시뮬레이션이에요. 실제 문자 자동화 결과가 아니에요.</Body>}
       </>}
     </Card>
-    <Card>
-      <Body>나에게 보낸 문자는 자동화가 실행되지 않을 수도 있어요. 시작하기를 눌러 설정을 마친 뒤, 다음 평소 결제 때 확인해도 괜찮아요. 설정을 마치기 전에는 실제 결제도 더해지지 않아요. 확인하려고 새로 결제할 필요는 없어요.</Body>
-      <Body small>연결 확인은 나중에 해도 돼요. 확인용 문자가 도착해도 실제 결제가 잘 더해지는지는 다음 결제 때 확인해주세요.</Body>
-    </Card>
+    <Card><Body>나에게 보낸 문자로는 자동화가 실행되지 않을 수도 있어요. 확인은 설정을 마친 뒤 다음 평소 결제 때 해도 돼요.</Body><MoreLink topic="sms" /></Card>
   </>;
 }

@@ -168,3 +168,13 @@ test('first start cannot add spending', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '님 정체가 뭐임?' })).toBeVisible();
   await expect(page.getByRole('link', { name: '오늘의 범행 기록 보기' })).toHaveCount(0);
 });
+
+test('more link opens the matching note first', async ({ page }) => {
+  await openSpending(page);
+  await page.getByRole('button', { name: '자백하기' }).click();
+  // The list screen has its own link and stays mounted under the form until the transition ends.
+  await expect(page.getByRole('heading', { name: '자백하기' })).toBeVisible();
+  await page.getByRole('link', { name: '자세히' }).click();
+  await expect(page.getByRole('heading', { name: '알아두기' })).toBeVisible();
+  await expect(page.getByRole('heading').nth(1)).toHaveText('직접 적고 지우기');
+});
