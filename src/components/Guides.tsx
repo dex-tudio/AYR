@@ -79,6 +79,7 @@ export function AutomationGuide({ snapshot }: { snapshot: AppSnapshot }) {
     {sources.map(source => <Card key={source.raw} title={source.title}>
       <Text selectable style={{ color: theme.ink, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 16 }}>{source.filterKeyword}</Text>
       <CopyButton label="연결 문구 복사" accessibilityLabel={`${source.title} 연결 문구 복사`} text={source.filterKeyword ?? ''} />
+      <Body small>{source.instructions}</Body>
     </Card>)}
     {sources.length > 0 && <Card title="공통 설정 순서">
       <Body>선택한 수단의 연결 문구를 복사한 뒤 같은 순서로 설정해주세요.</Body>

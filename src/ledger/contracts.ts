@@ -160,7 +160,7 @@ type LedgerState = NonNullable<AppSnapshot['ledger']>;
 export function describeReception(ledger: LedgerState): { text: string; success: boolean; at: string | null } {
   const attempt = ledger.lastAttempt;
   if (attempt) {
-    return { text: attempt.message, success: attempt.status === 'success' || attempt.status === 'test', at: `마지막 문자 도착: ${formatInstant(attempt.date)}` };
+    return { text: attempt.message, success: ['success', 'test', 'duplicate'].includes(attempt.status), at: `마지막 문자 도착: ${formatInstant(attempt.date)}` };
   }
   if (ledger.lastReception) {
     return { text: `마지막 연결: ${formatInstant(ledger.lastReception)} · 다음 문자부터 처리 결과도 함께 보여드려요.`, success: false, at: null };

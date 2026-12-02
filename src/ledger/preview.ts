@@ -32,7 +32,10 @@ const identities = [
   { raw: 'worker', title: '직장인', defaultBudget: '50000' },
 ];
 const sourceInfos = [
-  { raw: 'kbCheckSMS', title: 'KB국민 체크카드 · 문자', isSupported: true, filterKeyword: 'KB국민체크', testText: 'KB국민체크 AYR테스트', instructions: '단축어에서 문자 자동화를 만들고 AYR 결제 처리에 본문을 전달해주세요.' },
+  { raw: 'kbCheckSMS', title: 'KB국민 체크카드 · 문자', isSupported: true, filterKeyword: 'KB국민체크', testText: 'KB국민체크 AYR테스트', instructions: 'KB국민카드 카드사용알림을 문자로 받도록 설정해주세요.' },
+  { raw: 'shinhanCreditSMS', title: '신한카드 신용 · 문자', isSupported: true, filterKeyword: '신한카드', testText: '신한카드 AYR테스트', instructions: '신한카드 카드사용알림을 문자로 받도록 설정해주세요. 앱 알림으로 받으면 알림이 실패한 결제만 문자로 와서 일부가 빠져요. 승인과 매출취소를 반영해요.' },
+  { raw: 'hyundaiCreditSMS', title: '현대카드 신용 · 문자', isSupported: true, filterKeyword: '현대', testText: '현대 AYR테스트', instructions: '현대카드 결제 알림을 문자로 받도록 설정해주세요. 국내 승인만 반영하고 취소·해외 결제는 반영하지 않아요.' },
+  { raw: 'hanaCreditSMS', title: '하나카드 신용 · 문자', isSupported: true, filterKeyword: '하나(', testText: '하나( AYR테스트', instructions: '하나카드 이용알림을 카카오톡이 아닌 문자로 받도록 설정해주세요. 일시불 승인과 취소만 반영해요.' },
   { raw: 'tossNotification', title: '토스뱅크 체크카드·토스페이 · 토스 알림', isSupported: false, filterKeyword: null, testText: 'AYR테스트', instructions: '준비 중' },
 ];
 

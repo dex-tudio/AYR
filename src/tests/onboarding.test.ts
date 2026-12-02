@@ -134,6 +134,7 @@ test('only success and test receptions count as connected', async () => {
   const attempt = (status: string, message: string) => ({ ...base, lastAttempt: { date: '2026-11-11T03:00:00.000Z', status, message } });
   assert.equal(describeReception(attempt('success', '오늘 쓴 돈에 더했어요')).success, true);
   assert.equal(describeReception(attempt('test', '확인용')).success, true);
+  assert.equal(describeReception(attempt('duplicate', '중복')).success, true);
   for (const status of ['ignored', 'overflow', 'notConfigured']) assert.equal(describeReception(attempt(status, '문구')).success, false, status);
   const withOnlyConnection = { ...base, lastReception: '2026-11-11T03:00:00.000Z' };
   assert.equal(describeReception(withOnlyConnection).success, false);
@@ -264,14 +265,14 @@ test('stored sources that are not supported are dropped from the draft so the fo
   assert.equal(settingsRequest({ ...draft, sources: ledger.settings.sources }, metadata, false), null, 'the raw stored list could not');
   // Nothing supported is stored: start from the supported sources instead of a form that can never be saved.
   const none = draftFromSettings({ ...ledger.settings, sources: ['tossNotification'] }, metadata);
-  assert.deepEqual(none.sources, ['kbCheckSMS']);
+  assert.deepEqual(none.sources, ['kbCheckSMS', 'shinhanCreditSMS', 'hyundaiCreditSMS', 'hanaCreditSMS']);
   assert.equal(none.customMonthly, true);
   assert.equal(none.monthlyBudget, '1500000');
 });
 
 test('supported source titles come from metadata', async () => {
   const { metadata } = await new PreviewLedger().getSnapshot();
-  assert.equal(supportedTitles(metadata), 'KB국민 체크카드 · 문자');
+  assert.equal(supportedTitles(metadata), 'KB국민 체크카드 · 문자, 신한카드 신용 · 문자, 현대카드 신용 · 문자, 하나카드 신용 · 문자');
 });
 
 test('a healthy read ends a recovery failure, so the damaged screen does not outlive the damage', async () => {
