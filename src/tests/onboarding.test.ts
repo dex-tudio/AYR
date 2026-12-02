@@ -265,7 +265,7 @@ test('stored sources that are not supported are dropped from the draft so the fo
   assert.equal(settingsRequest({ ...draft, sources: ledger.settings.sources }, metadata, false), null, 'the raw stored list could not');
   // Nothing supported is stored: start from the supported sources instead of a form that can never be saved.
   const none = draftFromSettings({ ...ledger.settings, sources: ['tossNotification'] }, metadata);
-  assert.deepEqual(none.sources, ['kbCheckSMS', 'shinhanCreditSMS', 'hyundaiCreditSMS', 'hanaCreditSMS']);
+  assert.deepEqual(none.sources, ['kbCheckSMS']);
   assert.equal(none.customMonthly, true);
   assert.equal(none.monthlyBudget, '1500000');
 });
