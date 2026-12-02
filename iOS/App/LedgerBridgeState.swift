@@ -144,7 +144,7 @@ enum LedgerBridgeState {
                 "sources": PaymentSource.allCases.map {
                     ["raw": $0.rawValue, "title": $0.title, "isSupported": $0.isSupported,
                      "filterKeyword": $0.filterKeyword as Any? ?? NSNull(), "testText": $0.testMessage,
-                     "instructions": $0.isSupported ? "단축어에서 문자 자동화를 만들고 AYR 결제 처리에 본문을 전달해주세요." : "준비 중"] as [String: Any]
+                     "instructions": $0.instructions] as [String: Any]
                 }
             ] as [String: Any]
         ]

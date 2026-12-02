@@ -181,6 +181,22 @@ test('the automation guide copies the connection phrase and tells when copying f
   expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('KB국민체크');
 });
 
+test('each chosen card gets its own phrase and instructions in the connection guide', async ({ page }) => {
+  await stubClipboard(page, true);
+  await page.goto('/?scenario=firstStart');
+  await next(page).click();
+  await page.getByRole('checkbox', { name: '신한카드 신용 · 문자' }).check();
+  await next(page).click();
+  await next(page).click();
+  await step(page, titles[3]);
+  await expect(page.getByText('KB국민체크', { exact: true })).toBeVisible();
+  await expect(page.getByText('KB국민카드 카드사용알림을 문자로 받도록 설정해주세요.')).toBeVisible();
+  await expect(page.getByText('신한카드', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^신한카드 카드사용알림을 문자로 받도록 설정해주세요\./)).toBeVisible();
+  await page.getByRole('button', { name: '신한카드 신용 · 문자 연결 문구 복사' }).click();
+  expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('신한카드');
+});
+
 test('a clipboard failure is reported instead of shown as copied', async ({ page }) => {
   await stubClipboard(page, false);
   await page.goto('/?scenario=firstStart');
@@ -348,4 +364,25 @@ test('a screen with a failed read shows the error with a retry and then its cont
   await page.getByRole('button', { name: '다시 불러오기' }).click();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByRole('link', { name: '연결 확인하기' })).toBeVisible();
+});
+
+test('settings can walk the onboarding again without losing records or pausing collection', async ({ page }) => {
+  await page.goto('/?scenario=default');
+  const total = await page.getByTestId('today-total').innerText();
+  await page.getByRole('tab', { name: '설정' }).click();
+  await page.getByRole('button', { name: '처음 설정 다시 하기' }).click();
+  await step(page, titles[0]);
+  await expect(page.getByText('심문 1/5')).toBeVisible();
+  // Leaving midway returns to settings and keeps the onboarding finished.
+  await page.getByRole('button', { name: '그만하기' }).click();
+  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '처음 설정 다시 하기' }).click();
+  await page.getByRole('radio', { name: '취준생' }).click();
+  for (const title of titles.slice(1)) {
+    await next(page).click();
+    await step(page, title);
+  }
+  await page.getByRole('button', { name: '시작하기', exact: true }).click();
+  await expect(page.getByTestId('today-total').filter({ visible: true })).toHaveText(total);
+  await expect(shown(page, '취준생 · 기준 30,000원')).toBeVisible();
 });

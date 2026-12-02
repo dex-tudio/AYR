@@ -33,7 +33,7 @@ struct ProcessPaymentIntent: LiveActivityIntent {
         } else if counted {
             message = activityNotice ?? ReceptionStatus.success.message
         } else {
-            message = ReceptionStatus.ignored.message
+            message = (ledger.lastAttempt?.status ?? .ignored).message
         }
         return .result(dialog: IntentDialog(stringLiteral: message))
     }
