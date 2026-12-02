@@ -386,3 +386,12 @@ test('settings can walk the onboarding again without losing records or pausing c
   await expect(page.getByTestId('today-total').filter({ visible: true })).toHaveText(total);
   await expect(shown(page, '취준생 · 기준 30,000원')).toBeVisible();
 });
+
+test('settings gathers long notes in one screen', async ({ page }) => {
+  await openSettings(page);
+  await page.getByRole('link', { name: '자동 반영·중복·기록 보관 알아보기' }).click();
+  await expect(page.getByRole('heading', { name: '알아두기', exact: true })).toBeVisible();
+  await expect(page.getByText('문자 내용과 가게 이름은 저장하지 않아요')).toBeVisible();
+  await page.getByRole('button', { name: '뒤로' }).click();
+  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
+});

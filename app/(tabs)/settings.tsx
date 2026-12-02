@@ -22,7 +22,7 @@ export default function Settings() {
   const ledger = snapshot?.ledger;
   const message = readError ?? snapshot?.error?.message;
   const identity = ledger && snapshot.metadata.identities.find(item => item.raw === ledger.settings.identity);
-  const link = (label: string, href: '/connection' | '/display') => <Pressable accessibilityRole="link" onPress={() => router.push(href)} style={styles.link}>
+  const link = (label: string, href: '/connection' | '/display' | '/notes') => <Pressable accessibilityRole="link" onPress={() => router.push(href)} style={styles.link}>
     <Text style={{ color: theme.ink, fontSize: 16, fontWeight: '700' }}>{label}</Text>
   </Pressable>;
   return <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]}>
@@ -44,9 +44,8 @@ export default function Settings() {
           <Body>신분부터 연결 확인까지 처음 설정 5단계를 다시 거쳐요. 오늘 지출과 월 기록은 그대로이고, 그동안에도 결제 문자는 계속 더해져요. 단계마다 바로 저장돼요.</Body>
           <Button label="처음 설정 다시 하기" onPress={() => router.push('/onboarding?again=1')} />
         </Card>
-        <Card title="기기 안에만 보관해요">
-          <Body>오늘의 개별 지출 금액과 최근 12개월의 날짜별 합계·기준 금액만 보관해요. 문자 내용과 가게 이름은 저장하지 않아요.</Body>
-          <Body>자동화가 꺼져 놓친 결제도 0원으로 보일 수 있어요. 같은 문자가 1분 넘게 지나 다시 오면 두 번 더해질 수 있고, KB·현대 결제 취소는 아직 반영되지 않아요.</Body>
+        <Card title="알아두기">
+          {link('자동 반영·중복·기록 보관 알아보기', '/notes')}
         </Card>
       </>}
     </ScrollView>
