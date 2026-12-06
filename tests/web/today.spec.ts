@@ -8,6 +8,12 @@ test('today shows fake amount, phrase and identity with no horizontal overflow',
   await expect(page.getByText('직장인 · 기준 50,000원')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+test('today shows only the reception status, not setup cards', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('reception-status')).toBeVisible();
+  await expect(page.getByRole('link', { name: '결제 문자 연결하기' })).toHaveCount(0);
+  await expect(page.getByText('문자가 오면, 알아서')).toHaveCount(0);
+});
 test('read error does not display a zero balance and can retry', async ({ page }) => {
   await page.goto('/?scenario=readFailure');
   await expect(page.getByRole('alert')).toContainText('기록을 불러오지 못했어요');

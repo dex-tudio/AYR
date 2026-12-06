@@ -5,8 +5,7 @@ import { AutomationGuide, ConnectionCheck, DisplayGuide } from '../src/component
 import { IdentityBudgetFields } from '../src/components/IdentityBudgetFields';
 import { ScreenFrame, useClose } from '../src/components/ScreenFrame';
 import { SourcePicker } from '../src/components/SourcePicker';
-import { Alert, Body, Button, Card } from '../src/components/ui';
-import { supportedTitles } from '../src/ledger/contracts';
+import { Alert, Body, Button, Card, MoreLink } from '../src/components/ui';
 import { useActiveRefresh, useLedger } from '../src/state/LedgerProvider';
 import { useSettingsDraft } from '../src/state/useSettingsDraft';
 import { useTheme } from '../src/theme';
@@ -46,14 +45,15 @@ export default function Onboarding() {
       {step === 1 && <Card title="내 생활에 맞는 기준">
         <IdentityBudgetFields metadata={metadata} identity={draft.identity} budget={draft.dailyBudget}
           onIdentity={pickIdentity} onBudget={dailyBudget => update({ dailyBudget })} />
-        <Body>하루에 이 정도면 적당하겠다 싶은 금액을 정해주세요. 나중에 바꿔도 오늘 쓴 돈은 그대로예요.</Body>
+        <Body>나중에 설정에서 바꿀 수 있어요.</Body>
+        <MoreLink topic="budget" />
       </Card>}
       {step === 2 && <>
         <Card title="결제 수단">
           <SourcePicker metadata={metadata} selected={draft.sources} onChange={sources => update({ sources })} />
           {draft.sources.length === 0 && <Text style={{ color: theme.exceeded, fontSize: 14 }}>연결할 결제 수단을 하나 골라주세요.</Text>}
         </Card>
-        <Text style={{ color: room.dim, fontSize: 14, lineHeight: 22 }}>지금은 {supportedTitles(metadata)}을(를) 연결할 수 있어요. 결제 수단마다 자동화를 하나씩만 만들어주세요.</Text>
+        <Text style={{ color: room.dim, fontSize: 14, lineHeight: 22 }}>결제 수단마다 자동화를 하나씩만 만들어주세요.</Text>
       </>}
       {step === 3 && <DisplayGuide snapshot={snapshot} />}
       {step === 4 && <AutomationGuide snapshot={snapshot} />}
