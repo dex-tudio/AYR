@@ -63,6 +63,34 @@ final class SpendingLedgerTests: XCTestCase {
         XCTAssertEqual(ledger.current.total, 8_000)
     }
 
+    func testWalletAlertAndLinkedCardMessageAreCountedOnce() throws {
+        let now = date("2026-11-04")
+        let woori = "우리(0000)승인 홍*동님 5,000원 일시불 11/04 12:34 예시상점"
+        let nh = "NH카드0*0*승인 홍*동 5,000원 체크 11/04 12:34 예시상점"
+        let toss = "우리카드 | 예시상점 AYR알림 토스 AYR알림 5,000원 결제"
+        func total(_ first: String, _ second: String, after seconds: Double) throws -> Int {
+            var ledger = onboardedLedger(now)
+            try ledger.updateSettings(AppSettings(identity: .student, sources: [.wooriCardSMS, .nhCardSMS, .tossNotification])!,
+                                      monthlyBudget: nil, now: now, calendar: calendar)
+            try ledger.receive(first, now: now, calendar: calendar)
+            try ledger.receive(second, now: now.addingTimeInterval(seconds), calendar: calendar)
+            return ledger.current.total
+        }
+        XCTAssertEqual(try total(woori, toss, after: 30), 5_000)
+        XCTAssertEqual(try total(toss, woori, after: 30), 5_000)
+        XCTAssertEqual(try total(toss, woori, after: 120), 10_000)
+        XCTAssertEqual(try total(woori, nh, after: 30), 10_000) // 카드 두 장에 나눠 낸 결제
+    }
+
+    func testSameMessageFromOldAndSharedShortcutIsCountedOnce() throws {
+        let now = date("2026-11-04")
+        var ledger = onboardedLedger(now)
+        try ledger.receive(message(5_000), now: now, calendar: calendar)
+        try ledger.receive(message(5_000) + " AYR알림 메시지 AYR알림 1588-0000", now: now.addingTimeInterval(1), calendar: calendar)
+        XCTAssertEqual(ledger.current.total, 5_000)
+        XCTAssertEqual(ledger.lastAttempt?.status, .duplicate)
+    }
+
     func testDuplicateGuardSurvivesStorageRoundTrip() throws {
         let now = date("2026-11-04")
         var ledger = onboardedLedger(now)

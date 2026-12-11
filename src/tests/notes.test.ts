@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { orderedNotes } from '../notes.ts';
 
-const original = ['sms', 'duplicate', 'manual', 'budget', 'display', 'storage'];
+const original = ['sms', 'missed', 'duplicate', 'manual', 'budget', 'display', 'storage'];
 const topics = (list: { topic: string }[]) => list.map(note => note.topic);
 
 test('orderedNotes puts the asked topic first and keeps the rest in order', () => {
   const list = orderedNotes('manual');
-  assert.equal(list.length, 6);
-  assert.deepEqual(topics(list), ['manual', 'sms', 'duplicate', 'budget', 'display', 'storage']);
+  assert.equal(list.length, original.length);
+  assert.deepEqual(topics(list), ['manual', 'sms', 'missed', 'duplicate', 'budget', 'display', 'storage']);
 });
 
 test('orderedNotes keeps the original order without or with an unknown topic', () => {

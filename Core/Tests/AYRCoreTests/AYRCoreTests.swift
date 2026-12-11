@@ -40,13 +40,13 @@ final class AYRCoreTests: XCTestCase {
         XCTAssertNil(kb.parse("아무 문자"))
 
         let tossOnly = AppSettings(identity: .student, sources: [.tossNotification])!
-        XCTAssertNil(tossOnly.parse(kbApproval)) // 준비 중 수단은 해석하지 않음
+        XCTAssertNil(tossOnly.parse(kbApproval)) // 앱 알림 수단은 문자를 해석하지 않음
     }
 
     func testReceptionTestIsNotCounted() {
         let settings = AppSettings(identity: .student, sources: [.kbCheckSMS])!
         let message = PaymentSource.kbCheckSMS.testMessage
-        XCTAssertEqual(message, "KB국민체크 AYR테스트")
+        XCTAssertEqual(message, "[Web발신] KB국민체크 AYR테스트")
         XCTAssertEqual(settings.parse(message), .test)
 
         var day = DailySpending(day: "2026-11-03")
@@ -54,11 +54,69 @@ final class AYRCoreTests: XCTestCase {
         XCTAssertEqual(day.total, 0)
     }
 
-    func testOnlyConfirmedSourcesAreSupported() {
-        XCTAssertEqual(
-            PaymentSource.allCases.filter(\.isSupported),
-            [.kbCheckSMS, .shinhanCreditSMS, .hyundaiCreditSMS, .hanaCreditSMS]
-        )
+    func testEverySourceIsOpen() {
+        // Linux에는 iOS 버전 조건이 없어 앱 알림 수단도 열려 있다.
+        XCTAssertTrue(PaymentSource.allCases.allSatisfy(\.isSupported))
+    }
+
+    private func sms(_ source: PaymentSource, _ text: String) -> PaymentEvent? { source.parse("[Web발신]\n" + text) }
+
+    func testParsesCardMessagesKnownFromPublicExamples() {
+        XCTAssertEqual(sms(.kbCreditSMS, "KB국민카드 0*0*\n홍*동님\n11/08 12:34\n12,345원\n예시상점\n누적 123,456원"), .approval(12_345))
+        XCTAssertEqual(sms(.kbCreditSMS, "KB국민카드 0*0*\n홍*동님\n11/08 12:34\n12,345원\n예시상점 취소\n누적 123,456원"), .cancellation(12_345))
+        XCTAssertEqual(sms(.wooriCardSMS, "우리(0000)승인 홍*동님 12,345원 일시불 11/08 12:34 예시상점"), .approval(12_345))
+        XCTAssertEqual(sms(.wooriCardSMS, "우리(0000) 체크카드승인\n홍*동님\n12,345원\n11/08 12:34\n예시상점"), .approval(12_345))
+        XCTAssertEqual(sms(.wooriCardSMS, "우리(0000)승인취소\n홍*동님\n12,345원 일시불\n11/08 12:34\n예시상점\n누적123,456원"), .cancellation(12_345))
+        XCTAssertEqual(sms(.nhCardSMS, "NH카드0*0*승인\n홍*동\n12,345원 체크\n11/08 12:34\n예시충전소\n잔액123,456원"), .approval(12_345))
+        XCTAssertEqual(sms(.samsungCardSMS, "삼성0000승인 홍*동\n12,345원 일시불\n11/08 12:34\n예시상점\n누적123,456원"), .approval(12_345))
+        XCTAssertEqual(sms(.samsungCardSMS, "삼성가족카드승인0000\n11/08 12:34\n12,345원\n일시불\n예시상점"), .approval(12_345))
+        XCTAssertEqual(sms(.lotteCardSMS, "롯데0000 승인\n12,345원 일시불\n11/08 12:34\n예시상점"), .approval(12_345))
+        XCTAssertEqual(sms(.lotteCardSMS, "예시상점 12,345원 승인\n홍*동\n롯데0*0* 일시불 11/08 12:34"), .approval(12_345))
+    }
+
+    func testRejectsCardMessagesThatAreNotClearPayments() {
+        for (source, text) in [
+            (PaymentSource.wooriCardSMS, "우리(0000)승인거절 홍*동님 12,345원 11/08 12:34 한도초과"),
+            (.wooriCardSMS, "우리(0000)승인 홍*동님 12,345원 일시불 11/08 12:34 예시 5,000원샵"), // 금액이 둘
+            (.wooriCardSMS, "우리(0000)해외승인 홍*동님 USD 12.50 11/08 12:34 EXAMPLE"),
+            (.kbCreditSMS, "KB국민카드 11월 결제예정금액 123,456원"),
+            (.kbCreditSMS, "KB국민체크(0000)\n홍*동님\n11/08 12:34\n12,345원\n예시상점 사용"),
+            (.samsungCardSMS, "삼성카드 11/25 결제금액 123,456원"),
+            (.lotteCardSMS, "(광고) 롯데카드 12,345원 할인 11/08 12:34"),
+            (.lotteCardSMS, "우리(0000)승인 홍*동님 12,345원 일시불 11/08 12:34 롯데마트"),
+        ] { XCTAssertNil(sms(source, text), text) }
+    }
+
+    private func alert(_ app: String, _ title: String, _ body: String) -> String { "\(body) AYR알림 \(app) AYR알림 \(title)" }
+
+    func testParsesAppPaymentAlerts() {
+        XCTAssertEqual(PaymentSource.tossNotification.parse(alert("토스", "12,300원 결제", "하나체크 | 예시상점(일시불)\n잔액 100,000원")), .approval(12_300))
+        XCTAssertEqual(PaymentSource.tossNotification.parse(alert("토스", "카드 알림 받기", "12,300원 결제 취소\n하나체크 | 예시상점")), .cancellation(12_300))
+        XCTAssertEqual(PaymentSource.tossNotification.parse(alert("토스", "15,000원 결제 완료", "토스페이 결제 혜택으로 10원 받았어요")), .approval(15_000))
+        XCTAssertEqual(PaymentSource.tossNotification.parse(alert("토스", "", "예시상점에서 5,000원을 결제했어요")), .approval(5_000))
+        XCTAssertEqual(PaymentSource.kakaoBankNotification.parse(alert("카카오뱅크", "카드 결제 1,200원", "체크카드(0000) | 예시충전소\n잔액 50,000원")), .approval(1_200))
+        XCTAssertEqual(PaymentSource.kakaoBankNotification.parse(alert("카카오뱅크", "카드 결제취소 1,200원", "예시상점")), .cancellation(1_200))
+        XCTAssertEqual(PaymentSource.kakaoPayNotification.parse(alert("카카오페이", "결제 완료", "예시상점 결제금액: 5,000원")), .approval(5_000))
+        XCTAssertEqual(PaymentSource.naverPayNotification.parse(alert("NAVER", "네이버페이", "예시상점 5,000원 결제 완료")), .approval(5_000))
+    }
+
+    func testRejectsAppAlertsThatAreNotPayments() {
+        for (source, app, title, body) in [
+            (PaymentSource.tossNotification, "토스", "2,500원 결제 실패", "예시상점"),
+            (.tossNotification, "토스", "홍길동님에게 50,000원을 보냈어요", "토스뱅크 통장"),
+            (.tossNotification, "토스", "10,000원 충전 완료", "토스머니"),
+            (.tossNotification, "토스", "5,000원 결제하면 1,000원 적립", ""),
+            (.tossNotification, "토스", "토스페이", "결제 혜택으로 10원 받았어요"),
+            (.tossNotification, "카카오페이", "5,000원 결제", ""), // 다른 앱
+            (.kakaoBankNotification, "카카오뱅크", "출금 1,200원", "입출금통장(0000) → 홍길동"),
+            (.kakaoBankNotification, "카카오뱅크", "입금 1,200원", "카드 결제 리워드"),
+            (.naverPayNotification, "NAVER", "결제 예정 5,000원", "정기결제"),
+        ] { XCTAssertNil(source.parse(alert(app, title, body)), title) }
+        XCTAssertNil(PaymentSource.tossNotification.parse("5,000원 결제")) // 앱 이름이 없으면 해석하지 않음
+    }
+
+    func testCardMessagesStillParseWithAlertDetailsAttached() {
+        XCTAssertEqual(PaymentSource.kbCheckSMS.parse(alert("메시지", "1588-0000", kbApproval)), .approval(5_100))
     }
 
     private let shinhanApproval = "[Web발신]\n신한카드(0000)승인 홍*동 12,345원(일시불)11/08 12:34 예시상점 누적123,456원"
@@ -102,8 +160,8 @@ final class AYRCoreTests: XCTestCase {
         XCTAssertEqual(shinhan.parse(shinhanApproval), .approval(12_345))
         XCTAssertNil(shinhan.parse(kbApproval))
 
-        XCTAssertEqual(PaymentSource.shinhanCreditSMS.testMessage, "신한카드 AYR테스트")
-        XCTAssertEqual(PaymentSource.hanaCreditSMS.testMessage, "하나( AYR테스트")
+        XCTAssertEqual(PaymentSource.shinhanCreditSMS.testMessage, "[Web발신] 신한카드 AYR테스트")
+        XCTAssertEqual(PaymentSource.hanaCreditSMS.testMessage, "[Web발신] 하나( AYR테스트")
         for source in [PaymentSource.shinhanCreditSMS, .hyundaiCreditSMS, .hanaCreditSMS] {
             let settings = AppSettings(identity: .student, sources: [source])!
             XCTAssertEqual(settings.parse(source.testMessage), .test)
