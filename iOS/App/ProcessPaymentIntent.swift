@@ -19,7 +19,9 @@ struct ProcessPaymentIntent: LiveActivityIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         var counted = false
         var receptionError: LedgerError?
+        var attemptBefore: ReceptionAttempt?
         let ledger = try SpendingStore().modify { ledger in
+            attemptBefore = ledger.lastAttempt
             // 처리 실패도 저장한 뒤 알리므로 앱에서 마지막 호출 결과를 확인할 수 있다.
             do { counted = try ledger.receive(text) }
             catch let error as LedgerError { receptionError = error }
@@ -33,7 +35,8 @@ struct ProcessPaymentIntent: LiveActivityIntent {
         } else if counted {
             message = activityNotice ?? ReceptionStatus.success.message
         } else {
-            message = (ledger.lastAttempt?.status ?? .ignored).message
+            // 결제와 무관한 글은 마지막 상태를 바꾸지 않으므로 이전 결과를 이번 결과로 알리지 않는다.
+            message = (ledger.lastAttempt == attemptBefore ? .ignored : ledger.lastAttempt?.status ?? .ignored).message
         }
         return .result(dialog: IntentDialog(stringLiteral: message))
     }

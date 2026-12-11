@@ -32,11 +32,19 @@ const identities = [
   { raw: 'worker', title: '직장인', defaultBudget: '50000' },
 ];
 const sourceInfos = [
-  { raw: 'kbCheckSMS', title: 'KB국민 체크카드 · 문자', isSupported: true, filterKeyword: 'KB국민체크', testText: 'KB국민체크 AYR테스트', instructions: 'KB국민카드 카드사용알림을 문자로 받도록 설정해주세요.' },
-  { raw: 'shinhanCreditSMS', title: '신한카드 신용 · 문자', isSupported: true, filterKeyword: '신한카드', testText: '신한카드 AYR테스트', instructions: '신한카드 카드사용알림을 문자로 받도록 설정해주세요. 앱 알림으로 받으면 알림이 실패한 결제만 문자로 와서 일부가 빠져요. 승인과 매출취소를 반영해요.' },
-  { raw: 'hyundaiCreditSMS', title: '현대카드 신용 · 문자', isSupported: true, filterKeyword: '현대', testText: '현대 AYR테스트', instructions: '현대카드 결제 알림을 문자로 받도록 설정해주세요. 국내 승인만 반영하고 취소·해외 결제는 반영하지 않아요.' },
-  { raw: 'hanaCreditSMS', title: '하나카드 신용 · 문자', isSupported: true, filterKeyword: '하나(', testText: '하나( AYR테스트', instructions: '하나카드 이용알림을 카카오톡이 아닌 문자로 받도록 설정해주세요. 일시불 승인과 취소만 반영해요.' },
-  { raw: 'tossNotification', title: '토스뱅크 체크카드·토스페이 · 토스 알림', isSupported: false, filterKeyword: null, testText: 'AYR테스트', instructions: '준비 중' },
+  { raw: 'kbCheckSMS', title: 'KB국민 체크카드 · 문자', isSupported: true, filterKeyword: 'KB국민체크', testText: '[Web발신] KB국민체크 AYR테스트', instructions: 'KB국민카드 카드사용알림을 문자로 받도록 설정해주세요.' },
+  { raw: 'shinhanCreditSMS', title: '신한카드 신용 · 문자', isSupported: true, filterKeyword: '신한카드', testText: '[Web발신] 신한카드 AYR테스트', instructions: '신한카드 카드사용알림을 문자로 받도록 설정해주세요. 앱 알림으로 받으면 알림이 실패한 결제만 문자로 와서 일부가 빠져요. 승인과 매출취소를 반영해요.' },
+  { raw: 'hyundaiCreditSMS', title: '현대카드 신용 · 문자', isSupported: true, filterKeyword: '현대', testText: '[Web발신] 현대 AYR테스트', instructions: '현대카드 결제 알림을 문자로 받도록 설정해주세요. 국내 승인만 반영하고 취소·해외 결제는 반영하지 않아요.' },
+  { raw: 'hanaCreditSMS', title: '하나카드 신용 · 문자', isSupported: true, filterKeyword: '하나(', testText: '[Web발신] 하나( AYR테스트', instructions: '하나카드 이용알림을 카카오톡이 아닌 문자로 받도록 설정해주세요. 일시불 승인과 취소만 반영해요.' },
+  { raw: 'kbCreditSMS', title: 'KB국민카드 신용 · 문자', isSupported: true, filterKeyword: 'KB국민카드', testText: '[Web발신] KB국민카드 AYR테스트', instructions: 'KB국민카드 카드사용알림을 문자로 받도록 설정해주세요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요.' },
+  { raw: 'wooriCardSMS', title: '우리카드 · 문자', isSupported: true, filterKeyword: '우리(', testText: '[Web발신] 우리( AYR테스트', instructions: '우리카드 이용알림을 문자로 받도록 설정해주세요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요.' },
+  { raw: 'nhCardSMS', title: 'NH농협카드 · 문자', isSupported: true, filterKeyword: 'NH카드', testText: '[Web발신] NH카드 AYR테스트', instructions: 'NH농협카드 이용알림을 문자로 받도록 설정해주세요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요.' },
+  { raw: 'samsungCardSMS', title: '삼성카드 · 문자', isSupported: true, filterKeyword: '삼성', testText: '[Web발신] 삼성 AYR테스트', instructions: '삼성카드 이용알림을 카카오톡이 아닌 문자로 받도록 설정해주세요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요.' },
+  { raw: 'lotteCardSMS', title: '롯데카드 · 문자', isSupported: true, filterKeyword: '롯데', testText: '[Web발신] 롯데 AYR테스트', instructions: '롯데카드 이용알림을 문자로 받도록 설정해주세요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요.' },
+  { raw: 'tossNotification', title: '토스뱅크 체크카드·토스페이 · 토스 알림', isSupported: true, filterKeyword: null, testText: 'AYR테스트', instructions: '토스 앱의 결제 알림을 켜주세요. 송금과 충전은 더하지 않아요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요.' },
+  { raw: 'kakaoBankNotification', title: '카카오뱅크 체크카드 · 앱 알림', isSupported: true, filterKeyword: null, testText: 'AYR테스트', instructions: '카카오뱅크 앱의 카드 결제 알림을 켜주세요. 받은 단축어를 편집해 토스가 있는 두 조건에 카카오뱅크 앱을 더해야 해요. 이체와 출금은 더하지 않아요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요.' },
+  { raw: 'kakaoPayNotification', title: '카카오페이 · 앱 알림', isSupported: true, filterKeyword: null, testText: 'AYR테스트', instructions: '카카오페이 앱의 결제 알림을 켜주세요. 카카오톡으로 오는 알림은 더하지 못해요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요.' },
+  { raw: 'naverPayNotification', title: '네이버페이 · 앱 알림', isSupported: true, filterKeyword: null, testText: 'AYR테스트', instructions: '네이버 앱의 결제 알림을 켜주세요. 네이버페이 앱으로 알림을 받으면 받은 단축어의 토스가 있는 두 조건에 그 앱을 더해야 해요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요.' },
 ];
 
 export type PreviewScenario = 'default' | 'firstStart' | 'empty' | 'readFailure' | 'maximum' | 'readFailureOnce'
@@ -112,6 +120,7 @@ export class PreviewLedger implements LedgerService {
   private dailyBudget = 50000n;
   private monthlyBudget: bigint | null = 1500000n;
   private sources = ['kbCheckSMS'];
+  private sourceInfos: typeof sourceInfos = sourceInfos;
   // Finished days (today is added when read) and the monthly budget each month was given; past months keep theirs.
   private records: Record<string, DayRecord> = {};
   private monthBudgets: Record<string, bigint> = {};
@@ -122,7 +131,11 @@ export class PreviewLedger implements LedgerService {
     this.scenario = scenario;
     this.corrupted = scenario === 'corrupt' || scenario === 'corruptResetFailureOnce';
     // SwiftUI let an unsupported source stay in the saved settings; this scenario starts from such a ledger.
-    if (scenario === 'mixedSources') this.sources = ['kbCheckSMS', 'tossNotification'];
+    if (scenario === 'mixedSources') {
+      // A phone below iOS 27: no app alert automation, with one such source still stored.
+      this.sources = ['kbCheckSMS', 'tossNotification'];
+      this.sourceInfos = sourceInfos.map(item => ({ ...item, isSupported: item.filterKeyword !== null }));
+    }
     this.onboarded = scenario !== 'firstStart' && scenario !== 'firstStartSaveFailureOnce';
     this.approvals = scenario === 'empty' ? [] : scenario === 'maximum' ? [BigInt(maximumMoney)]
       : scenario === 'carried' ? [3000n] : [5100n, 8700n, 18600n];
@@ -177,7 +190,7 @@ export class PreviewLedger implements LedgerService {
       metadata: {
         maximumMoney,
         identities,
-        sources: sourceInfos,
+        sources: this.sourceInfos,
       },
     };
   }
@@ -245,7 +258,7 @@ export class PreviewLedger implements LedgerService {
     if (this.corrupted) return this.fail(storeMessages.unreadable, true);
     if (this.scenario === 'readFailure') return this.fail(messages.invalidStoredData);
     const known = identities.some(item => item.raw === request.identity);
-    const supported = request.sources.length > 0 && request.sources.every(raw => sourceInfos.some(item => item.raw === raw && item.isSupported));
+    const supported = request.sources.length > 0 && request.sources.every(raw => this.sourceInfos.some(item => item.raw === raw && item.isSupported));
     if (!known || !supported) return this.fail(invalidSettings);
     const daily = positiveMoney(request.dailyBudget, maximumMoney);
     const monthly = request.monthlyBudget === null ? null : positiveMoney(request.monthlyBudget, maximumMoney);

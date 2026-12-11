@@ -30,7 +30,7 @@ test('a new identity brings its own default budget, read from metadata', async (
 });
 
 test('settings drafts reject bad budgets, empty or unsupported sources, and unknown identities before any save', async () => {
-  const { metadata } = await new PreviewLedger().getSnapshot();
+  const { metadata } = await new PreviewLedger('mixedSources').getSnapshot();
   assert.deepEqual(settingsRequest(draft(), metadata, false),
     { identity: 'worker', dailyBudget: '50000', monthlyBudget: null, sources: ['kbCheckSMS'], finishOnboarding: false });
   for (const dailyBudget of ['', '0', '-1', '1.5', 'abc', ' 5', metadata.maximumMoney + '0', '25200470046051301']) {
@@ -52,7 +52,7 @@ test('the preview ledger refuses invalid settings without changing anything', as
   const { service, store } = await started();
   const bad: Array<Partial<SettingsRequest>> = [
     { dailyBudget: '0' }, { dailyBudget: '1.5' }, { dailyBudget: '25200470046051301' }, { monthlyBudget: '0' },
-    { identity: 'nobody' }, { sources: [] }, { sources: ['tossNotification'] }, { sources: ['kbCheckSMS', 'nope'] },
+    { identity: 'nobody' }, { sources: [] }, { sources: ['nope'] }, { sources: ['kbCheckSMS', 'nope'] },
   ];
   for (const patch of bad) {
     const result = await service.saveSettings(request(patch));
