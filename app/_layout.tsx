@@ -5,13 +5,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LedgerGate } from '../src/components/LedgerGate';
 import { PreviewTools } from '../src/preview/PreviewTools';
 import { LedgerProvider } from '../src/state/LedgerProvider';
-// Web preview loads the display font from Google Fonts once; iOS bundles the same font file.
+// Web preview loads the title and number fonts from Google Fonts once; iOS bundles the same font files.
 function useWebDisplayFont() {
   useEffect(() => {
     if (Platform.OS !== 'web' || document.getElementById('ayr-display-font')) return;
     const link = document.createElement('link');
     link.id = 'ayr-display-font'; link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap';
+    link.href = 'https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Share+Tech+Mono&display=swap';
     document.head.appendChild(link);
   }, []);
 }

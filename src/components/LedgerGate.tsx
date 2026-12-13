@@ -17,9 +17,9 @@ export function LedgerGate({ children }: { children: ReactNode }) {
   if (damaged) {
     const message = snapshot?.error?.message ?? failure?.message ?? '';
     const reset = async () => { await store.resetRecords(); setConfirming(false); };
-    return <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]}>
+    return <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <ScrollView contentContainerStyle={styles.page}>
-        <Text accessibilityRole="header" style={[styles.title, { color: theme.ink }]}>기록을 불러오지 못했어요</Text>
+        <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>기록을 불러오지 못했어요</Text>
         <Alert message={message} />
         {failure?.source === 'reset' && failure.message !== message && <Alert title="새로 시작하지 못했어요" message={failure.message} />}
         {confirming

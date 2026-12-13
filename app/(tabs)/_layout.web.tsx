@@ -8,8 +8,8 @@ export default function TabsLayout() {
   const { snapshot } = useLedger();
   if (snapshot?.ledger && !snapshot.ledger.onboardingCompleted) return <Redirect href="/onboarding" />;
   return <Tabs screenOptions={{
-    headerShown: false, tabBarActiveTintColor: theme.ink, tabBarInactiveTintColor: theme.secondary,
-    tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.line },
+    headerShown: false, tabBarActiveTintColor: theme.text, tabBarInactiveTintColor: theme.muted,
+    tabBarStyle: { backgroundColor: theme.bg, borderTopColor: theme.line },
     // Web preview only; iOS uses the system tab bar in _layout.tsx. Text-only tabs: an empty icon still reserves a 28pt box and squeezes the label out of the 49pt bar.
     // Hide the box and use the centered row layout; drop the icon-gap margins so the label sits in the middle.
     tabBarIcon: () => null, tabBarIconStyle: { display: 'none' }, tabBarLabelPosition: 'beside-icon',

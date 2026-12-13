@@ -39,18 +39,18 @@ export default function AddSpending() {
     {ledger && !ledger.onboardingCompleted && <Card title="시작 설정을 먼저 마쳐주세요">{null}</Card>}
     {ledger?.onboardingCompleted && <>
       <Card>
-        <Text style={{ color: theme.secondary, fontSize: 16 }}>오늘 지출 금액</Text>
-        <TextInput accessibilityLabel="금액(원)" placeholder="금액(원)" placeholderTextColor={theme.secondary}
+        <Text style={{ color: theme.muted, fontSize: 16 }}>오늘 지출 금액</Text>
+        <TextInput accessibilityLabel="금액(원)" placeholder="금액(원)" placeholderTextColor={theme.muted}
           value={text} onChangeText={setText} keyboardType="number-pad" inputMode="numeric" editable={!mutating}
-          style={[styles.input, { color: theme.ink, borderColor: theme.line }]} />
-        <Text style={{ color: theme.secondary, fontSize: 14 }}>1~{formatMoney(maximum)} 사이의 숫자로 적어주세요.</Text>
-        {amount !== null && <Text testID="add-preview" style={{ color: theme.ink, fontSize: 16 }}>{formatMoney(amount)}을 더해요</Text>}
+          style={[styles.input, { color: theme.text, borderColor: theme.line }]} />
+        <Text style={{ color: theme.muted, fontSize: 14 }}>1~{formatMoney(maximum)} 사이의 숫자로 적어주세요.</Text>
+        {amount !== null && <Text testID="add-preview" style={{ color: theme.text, fontSize: 16 }}>{formatMoney(amount)}을 더해요</Text>}
       </Card>
       <Body>결제 문자가 오면 두 번 더해질 수 있어요.</Body>
       <MoreLink topic="manual" />
       {dayChanged && <View accessibilityRole="alert">
         <Card title="날짜가 바뀌었어요">
-          <Text style={{ color: theme.secondary, fontSize: 16 }}>적어둔 금액은 그대로예요. 오늘 쓴 돈에 더하려면 날짜를 다시 확인해주세요.</Text>
+          <Text style={{ color: theme.muted, fontSize: 16 }}>적어둔 금액은 그대로예요. 오늘 쓴 돈에 더하려면 날짜를 다시 확인해주세요.</Text>
           <Button label="오늘 날짜로 바꾸기" onPress={() => void confirmDay()} />
         </Card>
       </View>}

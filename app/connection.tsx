@@ -18,7 +18,7 @@ export default function Connection() {
       <AutomationGuide snapshot={snapshot} />
       <Card>
         <Pressable accessibilityRole="link" onPress={() => router.push('/connection-check')} style={{ minHeight: 44, justifyContent: 'center' }}>
-          <Text style={{ color: theme.ink, fontSize: 16, fontWeight: '700' }}>연결 확인하기</Text>
+          <Text style={{ color: theme.text, fontSize: 16, fontWeight: '700' }}>연결 확인하기</Text>
         </Pressable>
       </Card>
     </>}

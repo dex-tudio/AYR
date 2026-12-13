@@ -27,12 +27,12 @@ export function TodaySummary({ snapshot, title }: { snapshot: AppSnapshot; title
     <View style={styles.row}>
       {title}
       <View style={[styles.chip, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-        <Text style={{ color: theme.ink, fontSize: 13, fontWeight: '700' }}>{identity?.title} · 기준 {formatMoney(current.budget)}</Text>
+        <Text style={{ color: theme.text, fontSize: 13, fontWeight: '700' }}>{identity?.title} · 기준 {formatMoney(current.budget)}</Text>
       </View>
     </View>
     <View style={[styles.bubble, { backgroundColor: theme.surface, borderColor: theme.line, shadowColor: theme.shadow }]}>
-      <Text maxFontSizeMultiplier={1.3} style={{ color: theme.ink, fontSize: 34, lineHeight: 42, fontFamily: fonts.display, fontWeight: '400' }}>{ledger.phrase}</Text>
-      <Text style={{ color: theme.secondary, fontSize: 15, lineHeight: 22 }}>지갑이: “{pokeLine(band, pokes)}”</Text>
+      <Text maxFontSizeMultiplier={1.3} style={{ color: theme.text, fontSize: 34, lineHeight: 42, fontFamily: fonts.display, fontWeight: '400' }}>{ledger.phrase}</Text>
+      <Text style={{ color: theme.muted, fontSize: 15, lineHeight: 22 }}>지갑이: “{pokeLine(band, pokes)}”</Text>
       <View style={[styles.tail, { backgroundColor: theme.surface, borderColor: theme.line }]} />
     </View>
     <WalletCritter band={band} size={240} onPoke={() => setPoked({ band, count: pokes + 1 })} />
@@ -44,7 +44,7 @@ export function TodaySummary({ snapshot, title }: { snapshot: AppSnapshot; title
     <Text style={[styles.detail, { color: ink }]}>{caption} · 숫자를 누르면 단위가 바뀝니다</Text>
     <View accessibilityRole="progressbar" accessibilityLabel="기준 대비 오늘 지출" accessibilityValue={{ min: 0, max: 100, now: percent }}
       style={[styles.gauge, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-      <View style={{ width: `${percent}%`, height: '100%', backgroundColor: theme.ink }} />
+      <View style={{ width: `${percent}%`, height: '100%', backgroundColor: theme.text }} />
     </View>
     <Text style={[styles.detail, { color: ink, fontWeight: '700' }]}>
       {total < budget ? `기준까지 ${formatMoney((budget - total).toString())} 남음` : `기준보다 ${formatMoney((total - budget).toString())} 더 씀`}

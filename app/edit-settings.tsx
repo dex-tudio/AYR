@@ -32,7 +32,7 @@ export default function EditSettings() {
       </Card>
       <Card title="월 예산">
         <View style={styles.toggle}>
-          <Text style={{ color: theme.ink, fontSize: 16, flex: 1 }}>직접 입력</Text>
+          <Text style={{ color: theme.text, fontSize: 16, flex: 1 }}>직접 입력</Text>
           <Switch accessibilityLabel="월 예산 직접 입력" value={draft.customMonthly}
             onValueChange={customMonthly => update({ customMonthly })} />
         </View>
@@ -44,7 +44,7 @@ export default function EditSettings() {
       <Card title="결제 수단">
         <SourcePicker metadata={metadata} selected={draft.sources} onChange={sources => update({ sources })} />
       </Card>
-      {request === null && <Text style={{ color: theme.exceeded, fontSize: 14 }}>금액은 1~{formatMoney(metadata.maximumMoney)} 사이의 숫자로 적고, 연결할 수 있는 결제 수단을 골라주세요.</Text>}
+      {request === null && <Text style={{ color: theme.halt, fontSize: 14 }}>금액은 1~{formatMoney(metadata.maximumMoney)} 사이의 숫자로 적고, 연결할 수 있는 결제 수단을 골라주세요.</Text>}
       {failure?.source === 'settings' && <Alert title="저장하지 못했어요" message={failure.message} />}
       <View style={styles.nav}>
         <Button label="취소" disabled={mutating} onPress={close} />

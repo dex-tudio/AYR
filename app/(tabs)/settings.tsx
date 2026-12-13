@@ -9,8 +9,8 @@ import { useTheme } from '../../src/theme';
 function Row({ label, value }: { label: string; value: string }) {
   const theme = useTheme();
   return <View style={styles.row}>
-    <Text style={{ color: theme.secondary, fontSize: 16 }}>{label}</Text>
-    <Text style={{ color: theme.ink, fontSize: 16, flex: 1, textAlign: 'right' }}>{value}</Text>
+    <Text style={{ color: theme.muted, fontSize: 16 }}>{label}</Text>
+    <Text style={{ color: theme.text, fontSize: 16, flex: 1, textAlign: 'right' }}>{value}</Text>
   </View>;
 }
 
@@ -23,11 +23,11 @@ export default function Settings() {
   const message = readError ?? snapshot?.error?.message;
   const identity = ledger && snapshot.metadata.identities.find(item => item.raw === ledger.settings.identity);
   const link = (label: string, href: '/connection' | '/display' | '/notes') => <Pressable accessibilityRole="link" onPress={() => router.push(href)} style={styles.link}>
-    <Text style={{ color: theme.ink, fontSize: 16, fontWeight: '700' }}>{label}</Text>
+    <Text style={{ color: theme.text, fontSize: 16, fontWeight: '700' }}>{label}</Text>
   </Pressable>;
-  return <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]}>
+  return <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
     <ScrollView contentContainerStyle={styles.page} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void store.reload()} />}>
-      <Text accessibilityRole="header" style={[styles.title, { color: theme.ink }]}>설정</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>설정</Text>
       {message ? <Alert message={message} onRetry={() => void store.reload()} /> : !snapshot && <Body>기록을 불러오고 있어요.</Body>}
       {ledger && <>
         <Card title="생활 기준">

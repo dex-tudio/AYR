@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { formatMoney } from '../ledger/contracts';
 import type { MonthDayState, MonthViewState } from '../ledger/contracts';
-import { useTheme } from '../theme';
+import { useBandColor, useTheme } from '../theme';
 import { CritterFace } from './CritterFace';
 
 const statusText = { noRecord: '기록 없음', future: '아직 오지 않은 날' } as const;
@@ -11,6 +11,7 @@ const statusText = { noRecord: '기록 없음', future: '아직 오지 않은 �
 // An amount is shrunk to its cell, never cut; the exact amount with its unit is also in the accessibility label.
 export function MonthlyCalendar({ month }: { month: MonthViewState }) {
   const theme = useTheme();
+  const tone = useBandColor();
   const [width, setWidth] = useState(0);
   const cell = width / 7;
   // iOS shrinks the text itself (adjustsFontSizeToFit, like SwiftUI's minimumScaleFactor). The web has no such thing, so it sizes each amount
@@ -25,19 +26,19 @@ export function MonthlyCalendar({ month }: { month: MonthViewState }) {
     return `${month.title} ${day.day}일, ${detail}`;
   };
   return <View onLayout={event => setWidth(event.nativeEvent.layout.width)} style={styles.grid}>
-    {month.weekdays.map((symbol, index) => <Text key={`w${index}`} style={[styles.cell, styles.weekday, { color: theme.secondary }]}>{symbol}</Text>)}
+    {month.weekdays.map((symbol, index) => <Text key={`w${index}`} style={[styles.cell, styles.weekday, { color: theme.muted }]}>{symbol}</Text>)}
     {Array.from({ length: month.leadingBlanks }, (_, index) => <View key={`b${index}`} style={styles.cell} />)}
     {month.days.map(day => {
       const amount = day.total === null ? '' : formatMoney(day.total).slice(0, -1);
-      const tint = day.band ? `${theme[day.band]}26` : 'transparent';
+      const tint = day.band ? `${tone(day.band)}26` : 'transparent';
       return <View key={day.key} testID={`day-${day.key}`} accessible accessibilityLabel={label(day)}
         style={[styles.cell, styles.day, { backgroundColor: tint, borderColor: day.status === 'recorded' ? 'transparent' : theme.line },
-          day.status === 'future' && { borderColor: `${theme.accent}66`, borderWidth: 2, borderStyle: 'dashed' }]}>
-        <Text style={{ color: theme.ink, fontSize: 12, fontWeight: '700' }}>{day.day}</Text>
+          day.status === 'future' && { borderColor: `${theme.fall}66`, borderWidth: 2, borderStyle: 'dashed' }]}>
+        <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>{day.day}</Text>
         {day.band && <CritterFace band={day.band} size={20} />}
         {day.total !== null
-          ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3} style={{ color: theme.ink, fontSize: amountSize(amount) }}>{amount}</Text>
-          : <Text style={{ color: theme.secondary, fontSize: 12 }}>—</Text>}
+          ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3} style={{ color: theme.text, fontSize: amountSize(amount) }}>{amount}</Text>
+          : <Text style={{ color: theme.muted, fontSize: 12 }}>—</Text>}
       </View>;
     })}
   </View>;

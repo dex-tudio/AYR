@@ -5,7 +5,7 @@ import { ScreenFrame, useClose } from '../src/components/ScreenFrame';
 import { Alert, Body, Card, MoreLink } from '../src/components/ui';
 import { formatMoney } from '../src/ledger/contracts';
 import { useActiveRefresh, useLedger } from '../src/state/LedgerProvider';
-import { fonts, palette, useTheme } from '../src/theme';
+import { bandColor, fonts, palette, useTheme } from '../src/theme';
 
 type Removal = { index: number; amount: string; expectedCurrent: string };
 
@@ -70,14 +70,14 @@ export default function Spending() {
               <Pressable accessibilityRole="button" accessibilityLabel={`${index + 1}번째 지출 ${formatMoney(amount)} 없던 일로`}
                 disabled={mutating} onPress={() => setRemoval({ index, amount: formatMoney(amount), expectedCurrent: ledger.current.expectedCurrent })}
                 style={[styles.press, { opacity: mutating ? 0.5 : 1 }]}>
-                <Text style={[receiptText, { color: palette(false).exceeded, fontWeight: '700' }]}>없던 일로</Text>
+                <Text style={[receiptText, { color: palette(false).halt, fontWeight: '700' }]}>없던 일로</Text>
               </Pressable>
             </View>
             {removal?.index === index && <View accessibilityRole="alert" style={styles.confirm}>
               <Text accessibilityRole="header" style={[receiptText, { fontWeight: '700' }]}>진짜 없던 일로?</Text>
               <Text style={[receiptText, { fontSize: 12, lineHeight: 20 }]}>오늘 쓴 돈과 이번 달 합계에서 빠져요. 같은 결제 문자가 다시 오면 다시 더해질 수 있어요.</Text>
               <Pressable accessibilityRole="button" disabled={mutating} onPress={() => void confirmRemoval()} style={[styles.press, { alignItems: 'flex-start', opacity: mutating ? 0.5 : 1 }]}>
-                <Text style={[receiptText, { color: palette(false).exceeded, fontWeight: '700' }]}>{removal.amount} 지우기</Text>
+                <Text style={[receiptText, { color: palette(false).halt, fontWeight: '700' }]}>{removal.amount} 지우기</Text>
               </Pressable>
               <Pressable accessibilityRole="button" disabled={mutating} onPress={() => setRemoval(null)} style={[styles.press, { alignItems: 'flex-start' }]}>
                 <Text style={receiptText}>아니</Text>
@@ -89,22 +89,22 @@ export default function Spending() {
             <Text style={[receiptText, { fontWeight: '700' }]}>합계</Text>
             <Text testID="spending-total" style={[receiptText, { flex: 1, textAlign: 'right', fontWeight: '700', fontSize: 18 }]}>{formatMoney(ledger.current.total)}</Text>
           </View>
-          <Text style={[receiptText, { color: palette(false)[ledger.band], fontWeight: '700', fontSize: 16 }]}>{ledger.phrase}</Text>
+          <Text style={[receiptText, { color: bandColor(ledger.band, false), fontWeight: '700', fontSize: 16 }]}>{ledger.phrase}</Text>
           <Text style={[receiptText, { fontSize: 11, lineHeight: 18, textAlign: 'center' }]}>본 영수증은 지갑이의 눈물로 인쇄되었습니다</Text>
         </View>
         <Teeth />
       </View>
       {BigInt(ledger.current.carriedTotal) > 0n && <Card title="합계로 남은 지출">
-        <Text style={{ color: theme.secondary, fontSize: 16 }}>이전 합계 {formatMoney(ledger.current.carriedTotal)}</Text>
+        <Text style={{ color: theme.muted, fontSize: 16 }}>이전 합계 {formatMoney(ledger.current.carriedTotal)}</Text>
         <Body>이 금액은 바꿀 수 없어요.</Body>
       </Card>}
       {failure?.source === 'remove' && <Alert title="반영하지 못했어요" message={failure.message} />}
       <Pressable accessibilityRole="button" onPress={() => router.push('/add-spending')}
-        style={[styles.add, { backgroundColor: theme.lime, borderColor: theme.line, shadowColor: theme.shadow }]}>
-        <Text style={{ color: theme.limeInk, fontSize: 22, fontFamily: fonts.display, fontWeight: '400' }}>자백하기</Text>
+        style={[styles.add, { backgroundColor: theme.fall, borderColor: theme.line, shadowColor: theme.shadow }]}>
+        <Text style={{ color: theme.onFall, fontSize: 22, fontFamily: fonts.display, fontWeight: '400' }}>자백하기</Text>
       </Pressable>
       <View style={{ gap: 8 }}>
-        <Text style={{ color: palette(true).secondary, fontSize: 14, lineHeight: 22 }}>문자가 다시 오면 지운 지출도 다시 더해질 수 있어요.</Text>
+        <Text style={{ color: palette(true).muted, fontSize: 14, lineHeight: 22 }}>문자가 다시 오면 지운 지출도 다시 더해질 수 있어요.</Text>
         <MoreLink topic="manual" color="#FFFFFF" />
       </View>
     </>}

@@ -11,8 +11,8 @@ type Props = {
 
 export function MoneyField({ label, value, onChange, editable = true }: { label: string; value: string; onChange: (text: string) => void; editable?: boolean }) {
   const theme = useTheme();
-  return <TextInput accessibilityLabel={label} placeholder={label} placeholderTextColor={theme.secondary} value={value} onChangeText={onChange}
-    keyboardType="number-pad" inputMode="numeric" editable={editable} style={[styles.input, { color: theme.ink, borderColor: theme.line }]} />;
+  return <TextInput accessibilityLabel={label} placeholder={label} placeholderTextColor={theme.muted} value={value} onChangeText={onChange}
+    keyboardType="number-pad" inputMode="numeric" editable={editable} style={[styles.input, { color: theme.text, borderColor: theme.line }]} />;
 }
 
 const charges: Record<string, string> = { student: '혐의: 떡볶이 상습 섭취', jobSeeker: '혐의: 스터디 카페 장기 투숙', worker: '혐의: 퇴근길 보상 소비' };
@@ -37,13 +37,13 @@ export function IdentityBudgetFields({ metadata, identity, budget, onIdentity, o
       {metadata.identities.map(item => {
         const selected = item.raw === identity;
         // The card behind the text is light unless it is the selected one in dark mode, where the surface is dark.
-        const ink = selected ? theme.ink : '#111111';
+        const ink = selected ? theme.text : '#111111';
         const charge = Object.hasOwn(charges, item.raw) ? charges[item.raw] : undefined;
-        const stampColor = dark ? theme.exceeded : '#D9342B';
+        const stampColor = dark ? theme.halt : '#D9342B';
         return <Pressable key={item.raw} accessibilityRole="radio" accessibilityLabel={item.title} aria-checked={selected}
           onPress={() => onIdentity(item.raw, item.defaultBudget)}
           style={[styles.choice, { borderColor: theme.line, backgroundColor: selected ? theme.surface : '#C9C9D2' },
-            selected && { shadowColor: theme.lime, shadowOffset: { width: 5, height: 5 }, shadowOpacity: 1, shadowRadius: 0 }]}>
+            selected && { shadowColor: theme.fall, shadowOffset: { width: 5, height: 5 }, shadowOpacity: 1, shadowRadius: 0 }]}>
           <Mugshot />
           <View style={styles.info}>
             <Text maxFontSizeMultiplier={1.3} style={{ color: ink, fontSize: 24, fontFamily: fonts.display, fontWeight: '400' }}>{item.title}</Text>
@@ -55,7 +55,7 @@ export function IdentityBudgetFields({ metadata, identity, budget, onIdentity, o
       })}
     </View>
     <MoneyField label="하루 기준 금액(원)" value={budget} onChange={onBudget} />
-    {!valid && <Text style={{ color: theme.exceeded, fontSize: 14 }}>하루 기준은 1~{formatMoney(metadata.maximumMoney)} 사이의 숫자로 적어주세요.</Text>}
+    {!valid && <Text style={{ color: theme.halt, fontSize: 14 }}>하루 기준은 1~{formatMoney(metadata.maximumMoney)} 사이의 숫자로 적어주세요.</Text>}
   </View>;
 }
 const styles = StyleSheet.create({

@@ -10,7 +10,7 @@ export function FitAmount({ text, max = 46, min = 12, testID, label, color, font
   const size = width ? Math.min(max, Math.max(min, Math.floor(width / (text.length * 0.62)))) : max;
   return <View onLayout={event => setWidth(event.nativeEvent.layout.width)}>
     <Text testID={testID} accessibilityLabel={label} adjustsFontSizeToFit numberOfLines={1} minimumFontScale={0.3}
-      style={[styles.amount, { color: color ?? theme.ink, fontSize: size }, fontFamily ? { fontFamily, fontWeight: '400' } : null]}>{text}</Text>
+      style={[styles.amount, { color: color ?? theme.text, fontSize: size }, fontFamily ? { fontFamily, fontWeight: '400' } : null]}>{text}</Text>
   </View>;
 }
 const styles = StyleSheet.create({ amount: { fontWeight: '800', letterSpacing: -1.5, flexShrink: 1 } });

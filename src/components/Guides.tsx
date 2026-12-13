@@ -29,7 +29,7 @@ function CopyButton({ label, accessibilityLabel, text }: { label: string; access
   };
   return <>
     <Button label={label} accessibilityLabel={accessibilityLabel} onPress={() => void copy()} />
-    {notice && <Text accessibilityLiveRegion="polite" style={{ color: notice === '복사했어요.' ? theme.calm : theme.exceeded, fontSize: 14 }}>{notice}</Text>}
+    {notice && <Text accessibilityLiveRegion="polite" style={{ color: notice === '복사했어요.' ? theme.fall : theme.halt, fontSize: 14 }}>{notice}</Text>}
   </>;
 }
 
@@ -40,9 +40,9 @@ function Opener({ label, action, failure, webNote }: { label: string; action: ()
   if (web) return <Body>{label} · {webNote}</Body>;
   return <>
     <Pressable accessibilityRole="link" onPress={() => void runSystemAction(action, failure).then(setNotice)} style={{ minHeight: 44, justifyContent: 'center' }}>
-      <Text style={{ color: theme.ink, fontSize: 16, textDecorationLine: 'underline' }}>{label}</Text>
+      <Text style={{ color: theme.text, fontSize: 16, textDecorationLine: 'underline' }}>{label}</Text>
     </Pressable>
-    {notice && <Text accessibilityRole="alert" style={{ color: theme.exceeded, fontSize: 14 }}>{notice}</Text>}
+    {notice && <Text accessibilityRole="alert" style={{ color: theme.halt, fontSize: 14 }}>{notice}</Text>}
   </>;
 }
 
@@ -53,9 +53,9 @@ export function DisplayGuide({ snapshot }: { snapshot: AppSnapshot }) {
     <Card title="실시간 지출">
       {web
         ? <Body>iPhone에서 가능한 기능이에요. 이 미리보기는 화면 디자인만 보여주고 실제 잠금화면에는 표시되지 않아요.</Body>
-        : <Text style={{ color: theme.ink, fontSize: 16 }}>{snapshot.activityEnabled ? '✓ 잠금화면에 표시할 수 있어요' : '설정에서 허용해주세요'}</Text>}
+        : <Text style={{ color: theme.text, fontSize: 16 }}>{snapshot.activityEnabled ? '✓ 잠금화면에 표시할 수 있어요' : '설정에서 허용해주세요'}</Text>}
       {!web && snapshot.ledger?.onboardingCompleted && <Button label="잠금화면에서 보기" disabled={refreshing} onPress={() => void store.refreshActivity()} />}
-      {!web && snapshot.activityNotice && <Text accessibilityRole="alert" style={{ color: theme.exceeded, fontSize: 14 }}>{snapshot.activityNotice}</Text>}
+      {!web && snapshot.activityNotice && <Text accessibilityRole="alert" style={{ color: theme.halt, fontSize: 14 }}>{snapshot.activityNotice}</Text>}
       <Opener label="AYR 설정 열기" action={() => Linking.openSettings()} failure="설정 앱을 열지 못했어요. 설정 앱에서 AYR을 직접 찾아 열어주세요."
         webNote="iPhone에서 설정 앱이 열려요." />
     </Card>
@@ -74,7 +74,7 @@ function TemplateCard() {
   const open = () => runSystemAction(() => Linking.openURL(shortcutTemplate.url), '단축어를 열지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.');
   return <Card title="단축어 하나만 받으면 돼요">
     <Button tone="primary" label="단축어 받기" onPress={() => void open().then(setFailure)} />
-    {failure && <Text accessibilityRole="alert" style={{ color: theme.exceeded, fontSize: 14 }}>{failure}</Text>}
+    {failure && <Text accessibilityRole="alert" style={{ color: theme.halt, fontSize: 14 }}>{failure}</Text>}
     <Body>1. 열린 화면에서 단축어 추가를 누르세요.</Body>
     <Body>2. 단축어 앱의 보관함에서 자동화를 누르세요.</Body>
     <Body>{`3. ${shortcutTemplate.name}이라고 적힌 스위치 ${shortcutTemplate.switches}개를 모두 켜세요. 고른 결제 수단만 더해져요.`}</Body>
@@ -96,7 +96,7 @@ export function AutomationGuide({ snapshot }: { snapshot: AppSnapshot }) {
     {template && sources.length > 0 && <TemplateCard />}
     {sources.map(source => <Card key={source.raw} title={source.title}>
       {manual && source.filterKeyword && <>
-        <Text selectable style={{ color: theme.ink, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 16 }}>{source.filterKeyword}</Text>
+        <Text selectable style={{ color: theme.text, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 16 }}>{source.filterKeyword}</Text>
         <CopyButton label="연결 문구 복사" accessibilityLabel={`${source.title} 연결 문구 복사`} text={source.filterKeyword} />
       </>}
       <Body small>{source.instructions}</Body>
@@ -131,7 +131,7 @@ export function ConnectionCheck({ snapshot }: { snapshot: AppSnapshot }) {
       {sources.length === 0 && <Body>온보딩이나 설정에서 연결할 수 있는 결제 수단을 먼저 선택해주세요.</Body>}
     </Card>}
     {sources.map(source => <Card key={source.raw} title={source.title}>
-      <Text selectable style={{ color: theme.ink, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 16 }}>{source.testText}</Text>
+      <Text selectable style={{ color: theme.text, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 16 }}>{source.testText}</Text>
       <CopyButton label="확인용 문구 복사" accessibilityLabel={`${source.title} 확인용 문구 복사`} text={source.testText} />
     </Card>)}
     <Card title="마지막 자동화 호출">

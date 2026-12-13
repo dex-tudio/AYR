@@ -17,7 +17,7 @@ const displayText = { fontFamily: fonts.display, fontWeight: '400' } as const;
 
 function Caption({ children }: { children: string }) {
   const theme = useTheme();
-  return <Text style={{ color: theme.secondary, fontSize: 12 }}>{children}</Text>;
+  return <Text style={{ color: theme.muted, fontSize: 12 }}>{children}</Text>;
 }
 // Each mock reads as one picture to a screen reader.
 function Mock({ label, testID, style, children }: { label: string; testID: string; style: object; children: ReactNode }) {
@@ -51,9 +51,9 @@ function ActivityCard({ testID, amountID, total, message, band, base }: {
   testID: string; amountID: string; total: string; message: string; band?: Shown['band']; base?: string;
 }) {
   const theme = useTheme();
-  const ink = band ? theme.moodInk : theme.ink;
+  const ink = band ? theme.moodInk : theme.text;
   return <Mock testID={testID} label={`Live Activity 미리보기. 오늘 쓴 돈 ${total}. ${message}${base ? `. 하루 기준 ${base}` : ''}`}
-    style={[styles.activity, { backgroundColor: band ? theme[moodKey[band]] : theme.background, borderColor: theme.line }]}>
+    style={[styles.activity, { backgroundColor: band ? theme[moodKey[band]] : theme.bg, borderColor: theme.line }]}>
     {band && <CritterFace band={band} size={40} />}
     <View style={styles.activityText}>
       <Text style={{ color: ink, fontSize: 12, fontWeight: '700' }}>AYR / 오늘 쓴 돈</Text>
@@ -98,8 +98,8 @@ export function LockScreenPreview({ snapshot }: { snapshot: AppSnapshot }) {
       <ActivityCard testID="activity-expired" amountID="activity-expired-amount" total="0원" message={expiredMessage} />
       <Body small>한 줄 위젯과 잠금화면 위젯은 iOS가 배경과 색에 맞춰 단색으로 보여줘요. 새날 이후 다시 확인하면 0원부터 보여요. 반영 시점은 iOS가 정해요.</Body>
     </> : <>
-      <Mock testID="widget-fallback" label={`위젯 미리보기. ${fallback}`} style={[styles.small, styles.fallback, { backgroundColor: theme.background, borderColor: theme.line }]}>
-        <Text style={{ color: theme.ink, fontSize: 14, fontWeight: '700' }}>{fallback}</Text>
+      <Mock testID="widget-fallback" label={`위젯 미리보기. ${fallback}`} style={[styles.small, styles.fallback, { backgroundColor: theme.bg, borderColor: theme.line }]}>
+        <Text style={{ color: theme.text, fontSize: 14, fontWeight: '700' }}>{fallback}</Text>
       </Mock>
       <Body small>기록을 확인할 수 없으면 위젯은 금액 대신 앱에서 확인하라고 안내해요.</Body>
     </>}

@@ -8,7 +8,7 @@ export function ReceptionStatus({ ledger }: { ledger: NonNullable<AppSnapshot['l
   const theme = useTheme();
   const view = describeReception(ledger);
   return <View style={{ gap: 6 }} testID="reception-status">
-    {view.at && <Text style={{ color: theme.secondary, fontSize: 12 }}>{view.at}</Text>}
-    <Text style={{ color: view.success ? theme.calm : theme.secondary, fontSize: 14, lineHeight: 22 }}>{view.success ? '✓ ' : ''}{view.text}</Text>
+    {view.at && <Text style={{ color: theme.muted, fontSize: 12 }}>{view.at}</Text>}
+    <Text style={{ color: view.success ? theme.fall : theme.muted, fontSize: 14, lineHeight: 22 }}>{view.success ? '✓ ' : ''}{view.text}</Text>
   </View>;
 }

@@ -8,8 +8,8 @@ export function SourcePicker({ metadata, selected, onChange }: { metadata: AppSn
   return <>{metadata.sources.map(source => {
     const checked = source.isSupported && selected.includes(source.raw);
     return <View key={source.raw} style={[styles.row, { borderColor: theme.line, opacity: source.isSupported ? 1 : 0.6 }]}>
-      <Text style={{ color: theme.ink, fontSize: 16, flex: 1 }}>{source.title}</Text>
-      {!source.isSupported && <Text style={{ color: theme.secondary, fontSize: 14 }}>iOS 27부터</Text>}
+      <Text style={{ color: theme.text, fontSize: 16, flex: 1 }}>{source.title}</Text>
+      {!source.isSupported && <Text style={{ color: theme.muted, fontSize: 14 }}>iOS 27부터</Text>}
       <Switch accessibilityLabel={source.title} value={checked} disabled={!source.isSupported}
         onValueChange={on => onChange(on ? [...selected, source.raw] : selected.filter(raw => raw !== source.raw))} />
     </View>;
