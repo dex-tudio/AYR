@@ -28,9 +28,10 @@ test('the preview is labelled as a design preview and shows the app amount, phra
   await openDisplay(page);
   await expect(page.getByRole('heading', { name: '디자인 미리보기' })).toBeVisible();
   await expect(page.getByText('실제 위젯이 아니에요. iPhone에서 가능한 기능이고, 여기서는 화면 디자인만 보여줘요.')).toBeVisible();
-  for (const id of amounts) await expect(page.getByTestId(id)).toHaveText('32,400원');
+  for (const id of amounts) await expect(page.getByTestId(id)).toHaveText('−32,400');
+  for (const id of ['home-widget', 'activity', 'lock-widget']) await expect(page.getByTestId(id).getByText('내 지갑 · 월급 도둑맞음')).toBeVisible();
   for (const id of ['home-widget', 'activity', 'lock-widget']) await expect(page.getByTestId(id).getByText('오늘 좀 쓰는데?')).toBeVisible();
-  for (const id of ['home-widget', 'activity']) await expect(page.getByTestId(id).getByText('하루 기준 50,000원')).toBeVisible();
+  for (const id of ['home-widget', 'activity']) await expect(page.getByTestId(id).getByText('▼ 64% · 기준 50,000')).toBeVisible();
   await expect(page.getByTestId('island-minimal')).toBeVisible();
   // The preview never claims a widget was installed or is showing.
   await expect(page.getByText(/설치했|설치됐|설치되었|표시 중이에요|표시됐/)).toHaveCount(0);
@@ -60,12 +61,12 @@ test.describe('at 200% enlargement (160 CSS px)', () => {
 test('the static notice for a Live Activity after the date changed is shown', async ({ page }) => {
   await openDisplay(page);
   const expired = page.getByTestId('activity-expired');
-  await expect(expired.getByTestId('activity-expired-amount')).toHaveText('0원');
+  await expect(expired.getByTestId('activity-expired-amount')).toHaveText('0');
   await expect(expired.getByText('날짜가 바뀌었어요 · 앱에서 새로고침')).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
 });
 
-for (const [scenario, amount, phrase] of [['empty', '0원', '아직은 여유 있네'], ['carried', '15,000원', '아직은 여유 있네'], ['maximum', '25,200,470,046,051,300원', '님 부자임?']] as const) {
+for (const [scenario, amount, phrase] of [['empty', '0', '아직은 여유 있네'], ['carried', '−15,000', '아직은 여유 있네'], ['maximum', '−25,200,470,046,051,300', '거래정지']] as const) {
   test(`fixture ${scenario} keeps the whole amount and its phrase`, async ({ page }) => {
     await openDisplay(page, scenario);
     for (const id of amounts) {
@@ -94,8 +95,10 @@ test('an amount changed in the app shows up in the preview and turns to the exce
   await page.getByRole('button', { name: '뒤로' }).click();
   await openSettings(page);
   await page.getByRole('link', { name: '잠금화면 설정하기' }).click();
-  for (const id of amounts) await expect(page.getByTestId(id)).toHaveText('52,400원');
-  await expect(page.getByTestId('home-widget').getByText('님 부자임?')).toBeVisible();
+  for (const id of amounts) await expect(page.getByTestId(id)).toHaveText('−52,400');
+  // Over the budget the home widget trades the phrase for the halt tag; the lock widget keeps the phrase.
+  await expect(page.getByTestId('home-widget').getByText('거래정지')).toBeVisible();
+  await expect(page.getByTestId('activity').getByText('거래정지')).toBeVisible();
   await expect(page.getByTestId('lock-widget').getByText('님 부자임?')).toBeVisible();
 });
 

@@ -32,4 +32,17 @@ for source in selected.smsAutomationSources {
     precondition(day.total == 0)
 }
 print("PASS guide test messages match filter without counting spending")
-print("Presentation checks: 7 passed")
+precondition(tickerMoney(0) == "0")
+precondition(tickerMoney(32_400) == "−32,400")
+precondition(spendPercent(total: 32_400, budget: 50_000) == 64)
+precondition(spendPercent(total: 75_000, budget: 50_000) == 150)
+precondition(spendPercent(total: maximumMoney, budget: 1) == maximumMoney * 100)
+precondition(changeLine(total: 32_400, budget: 50_000) == "▼ 64% · 기준 50,000")
+print("PASS ticker amount and change line")
+
+precondition(walletTitle(identityRaw: "worker", total: 32_400, budget: 50_000) == "내 지갑 · 월급 도둑맞음")
+precondition(walletTitle(identityRaw: "student", total: 0, budget: 20_000) == "내 지갑 · 사실상 재벌 2세")
+precondition(walletTitle(identityRaw: "retired", total: 0, budget: 20_000) == "내 지갑")
+precondition(walletTitle(identityRaw: nil, total: 0, budget: 20_000) == "내 지갑")
+print("PASS wallet title follows identity and band, unknown identity has none")
+print("Presentation checks: 9 passed")
