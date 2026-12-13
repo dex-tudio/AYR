@@ -28,7 +28,7 @@ test('the design preview copies the widget texts of the Swift source', () => {
   const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
   const swift = read('iOS/Widgets/AYRWidgets.swift');
   const preview = read('src/components/LockScreenPreview.web.tsx');
-  for (const text of ['날짜가 바뀌었어요 · 앱에서 새로고침', '앱에서 기록 확인', 'AYR에서 시작하기', '하루 기준', 'AYR / 오늘 쓴 돈', 'AYR / 오늘']) {
+  for (const text of ['날짜가 바뀌었어요 · 앱에서 새로고침', '앱에서 기록 확인', 'AYR에서 시작하기', '내 지갑', '거래정지', '▼']) {
     assert.ok(swift.includes(text), `Swift widget lost "${text}"`);
     assert.ok(preview.includes(text), `preview lost "${text}"`);
   }
