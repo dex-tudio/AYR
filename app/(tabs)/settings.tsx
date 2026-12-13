@@ -36,8 +36,7 @@ export default function Settings() {
           {link('잠금화면 설정하기', '/display')}
           {link('자동 반영·중복·기록 보관 알아보기', '/notes')}
         </Card>
-        <Card title="처음부터 다시 볼래요">
-          <Body small>오늘 지출과 월 기록은 그대로예요.</Body>
+        <Card title="처음부터 다시 볼래요 · 기록은 그대로">
           <Button label="처음 설정 다시 하기" onPress={() => router.push('/onboarding?again=1')} />
         </Card>
         <Card title="예시 기록">
