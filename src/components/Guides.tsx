@@ -52,7 +52,7 @@ export function DisplayGuide({ snapshot }: { snapshot: AppSnapshot }) {
   return <>
     <Card title="실시간 지출">
       {web
-        ? <Body>iPhone에서 가능한 기능이에요. 이 미리보기는 화면 디자인만 보여주고 실제 잠금화면에는 표시되지 않아요.</Body>
+        ? <Body>iPhone에서만 보여요. 여기서는 모양만 미리 봐요.</Body>
         : <Text style={{ color: theme.text, fontSize: 16 }}>{snapshot.activityEnabled ? '✓ 잠금화면에 표시할 수 있어요' : '설정에서 허용해주세요'}</Text>}
       {!web && snapshot.ledger?.onboardingCompleted && <Button label="잠금화면에서 보기" disabled={refreshing} onPress={() => void store.refreshActivity()} />}
       {!web && snapshot.activityNotice && <Text accessibilityRole="alert" style={{ color: theme.halt, fontSize: 14 }}>{snapshot.activityNotice}</Text>}
@@ -90,7 +90,6 @@ export function AutomationGuide({ snapshot }: { snapshot: AppSnapshot }) {
   return <>
     <Card title="한 번 연결하면, 알아서.">
       <Body>{template ? '결제 문자나 알림이 오면 자동으로 더해지게 단축어를 연결해요.' : '아래 순서대로 단축어 자동화를 설정해주세요.'}</Body>
-      {web && <Body small>자동화는 iPhone의 단축어 앱에서 만들어요. 이 미리보기는 안내 화면만 보여줘요.</Body>}
     </Card>
     {sources.length === 0 && <Card title="연결할 수단이 없어요"><Body>온보딩이나 설정에서 연결할 수 있는 결제 수단을 먼저 선택해주세요.</Body></Card>}
     {template && sources.length > 0 && <TemplateCard />}
@@ -102,7 +101,6 @@ export function AutomationGuide({ snapshot }: { snapshot: AppSnapshot }) {
       <Body small>{source.instructions}</Body>
     </Card>)}
     {manual && sources.some(source => source.filterKeyword) && <Card title={web ? 'iOS 26 이하는 직접 만들어요' : '공통 설정 순서'}>
-      <Body>선택한 수단의 연결 문구를 복사한 뒤 같은 순서로 설정해주세요.</Body>
       <Opener label="1. 단축어 앱 열기" action={() => Linking.openURL('shortcuts://')} failure="단축어 앱을 열지 못했어요. 단축어 앱을 직접 열어주세요."
         webNote="iPhone에서 단축어 앱이 열려요." />
       <Body>2. 자동화 탭에서 새 자동화를 만들고 메시지를 선택하세요.</Body>
@@ -110,7 +108,7 @@ export function AutomationGuide({ snapshot }: { snapshot: AppSnapshot }) {
       <Body>4. 동작에서 AYR 결제 처리를 추가하세요.</Body>
       <Body>5. 문자 본문에 단축어 입력의 메시지 본문을 연결하세요. 고정된 문구를 입력하지 마세요.</Body>
     </Card>}
-    <Card><Body>AYR 결제 처리 말고 다른 동작은 추가하지 마세요.</Body><MoreLink topic="sms" /></Card>
+    <MoreLink topic="sms" />
   </>;
 }
 
@@ -142,6 +140,6 @@ export function ConnectionCheck({ snapshot }: { snapshot: AppSnapshot }) {
         {ledger.lastAttempt?.status === 'test' && <Body small>미리보기 시뮬레이션이에요. 실제 문자 자동화 결과가 아니에요.</Body>}
       </>}
     </Card>
-    <Card><Body>나에게 보낸 문자로는 자동화가 실행되지 않을 수도 있어요. 확인은 설정을 마친 뒤 다음 평소 결제 때 해도 돼요.</Body><MoreLink topic="missed" /></Card>
+    <MoreLink topic="missed" />
   </>;
 }

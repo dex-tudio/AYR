@@ -77,7 +77,7 @@ test('adding and deleting a spending changes the month total together with today
   await page.getByRole('button', { name: '자백하기' }).click();
   await page.getByLabel('금액(원)').fill('5100');
   await page.getByRole('button', { name: '자백', exact: true }).click();
-  await expect(page.getByTestId('spending-total')).toHaveText('37,500원');
+  await expect(page.getByTestId('spending-total')).toHaveText('−37,500');
   await page.getByRole('button', { name: '뒤로' }).click();
   await page.getByRole('tab', { name: '월별' }).click();
   await expect(page.getByTestId('month-total')).toHaveText('−291,500');
@@ -88,7 +88,7 @@ test('adding and deleting a spending changes the month total together with today
   await page.getByRole('link', { name: /^오늘 거래 \d+건$/ }).click();
   await page.getByRole('button', { name: '4번째 지출 5,100원 없던 일로' }).click();
   await page.getByRole('button', { name: '5,100원 지우기', exact: true }).click();
-  await expect(page.getByTestId('spending-total')).toHaveText('32,400원');
+  await expect(page.getByTestId('spending-total')).toHaveText('−32,400');
   await page.getByRole('button', { name: '뒤로' }).click();
   await page.getByRole('tab', { name: '월별' }).click();
   await expect(page.getByTestId('month-total')).toHaveText('−286,400');

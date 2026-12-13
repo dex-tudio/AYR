@@ -93,7 +93,7 @@ test('going over the budget halts trading with how much more was spent', async (
   await page.getByRole('button', { name: '자백하기' }).click();
   await page.getByLabel('금액(원)').fill('30000');
   await page.getByRole('button', { name: '자백', exact: true }).click();
-  await expect(page.getByTestId('spending-total')).toHaveText('62,400원');
+  await expect(page.getByTestId('spending-total')).toHaveText('−62,400');
   await page.getByRole('button', { name: '뒤로' }).click();
   await expect(page.getByTestId('news-band')).toHaveText(/30,000원 매도$/);
   await expect(page.getByTestId('today-halt')).toHaveText('거래정지 · 기준보다 12,400 더 씀');

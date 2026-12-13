@@ -4,15 +4,15 @@ import type { Page } from '@playwright/test';
 const openSpending = async (page: Page, scenario = 'default') => {
   await page.goto(`/?scenario=${scenario}`);
   await page.getByRole('link', { name: /^오늘 거래 \d+건$/ }).click();
-  await expect(page.getByRole('heading', { name: '오늘의 범행 기록' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '체결 내역' })).toBeVisible();
 };
 const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const addButton = (page: Page) => page.getByRole('button', { name: '자백', exact: true });
 
 test('list shows the fake day, adding 5,100 makes 37,500 and the form closes only after saving', async ({ page }) => {
   await openSpending(page);
-  await expect(page.getByTestId('spending-total')).toHaveText('32,400원');
-  await expect(page.getByText('새로 기록된 지출 3건')).toBeVisible();
+  await expect(page.getByTestId('spending-total')).toHaveText('−32,400');
+  await expect(page.getByText('체결 3건')).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await page.getByRole('button', { name: '자백하기' }).click();
   await expect(page.getByRole('heading', { name: '자백하기' })).toBeVisible();
@@ -21,9 +21,9 @@ test('list shows the fake day, adding 5,100 makes 37,500 and the form closes onl
   await expect(page.getByTestId('add-preview')).toHaveText('5,100원을 더해요');
   expect(await noOverflow(page)).toBe(true);
   await addButton(page).click();
-  await expect(page.getByRole('heading', { name: '오늘의 범행 기록' })).toBeVisible();
-  await expect(page.getByTestId('spending-total')).toHaveText('37,500원');
-  await expect(page.getByText('새로 기록된 지출 4건')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '체결 내역' })).toBeVisible();
+  await expect(page.getByTestId('spending-total')).toHaveText('−37,500');
+  await expect(page.getByText('체결 4건')).toBeVisible();
 });
 
 test('invalid amounts keep the add button disabled', async ({ page }) => {
@@ -47,10 +47,10 @@ test('deleting removes only the chosen entry even when two amounts are equal', a
   await expect(page.getByText('진짜 없던 일로?')).toBeVisible();
   await page.getByRole('button', { name: '5,100원 지우기', exact: true }).click();
   await expect(page.getByText('진짜 없던 일로?')).toHaveCount(0);
-  await expect(page.getByTestId('spending-total')).toHaveText('32,400원');
-  await expect(page.getByTestId('spending-row-0')).toContainText('8,700원');
-  await expect(page.getByTestId('spending-row-1')).toContainText('18,600원');
-  await expect(page.getByTestId('spending-row-2')).toContainText('5,100원');
+  await expect(page.getByTestId('spending-total')).toHaveText('−32,400');
+  await expect(page.getByTestId('spending-row-0')).toContainText('−8,700');
+  await expect(page.getByTestId('spending-row-1')).toContainText('−18,600');
+  await expect(page.getByTestId('spending-row-2')).toContainText('−5,100');
   expect(await noOverflow(page)).toBe(true);
 });
 
@@ -59,7 +59,7 @@ test('cancel leaves the list untouched', async ({ page }) => {
   await page.getByRole('button', { name: '2번째 지출 8,700원 없던 일로' }).click();
   await page.getByRole('button', { name: '아니' }).click();
   await expect(page.getByText('진짜 없던 일로?')).toHaveCount(0);
-  await expect(page.getByTestId('spending-total')).toHaveText('32,400원');
+  await expect(page.getByTestId('spending-total')).toHaveText('−32,400');
 });
 
 test('the removal question opens under the chosen row and closes with the no button', async ({ page }) => {
@@ -69,19 +69,19 @@ test('the removal question opens under the chosen row and closes with the no but
   await expect(page.getByTestId('spending-row-0').getByText('진짜 없던 일로?')).toHaveCount(0);
   await page.getByTestId('spending-row-1').getByRole('button', { name: '아니' }).click();
   await expect(page.getByText('진짜 없던 일로?')).toHaveCount(0);
-  await expect(page.getByTestId('spending-total')).toHaveText('32,400원');
+  await expect(page.getByTestId('spending-total')).toHaveText('−32,400');
 });
 
 test('the carried total is shown apart, cannot be deleted, and survives removing the last new entry', async ({ page }) => {
   await openSpending(page, 'carried');
-  await expect(page.getByText('이전 합계 12,000원')).toBeVisible();
-  await expect(page.getByTestId('spending-total')).toHaveText('15,000원');
+  await expect(page.getByTestId('spending-carried')).toHaveText('12,000');
+  await expect(page.getByTestId('spending-total')).toHaveText('−15,000');
   await expect(page.getByRole('button', { name: /번째 지출 .* 없던 일로/ })).toHaveCount(1);
   await page.getByRole('button', { name: '1번째 지출 3,000원 없던 일로' }).click();
   await page.getByRole('button', { name: '3,000원 지우기', exact: true }).click();
-  await expect(page.getByTestId('spending-total')).toHaveText('12,000원');
-  await expect(page.getByText('이전 합계 12,000원')).toBeVisible();
-  await expect(page.getByText('새로 기록된 지출이 없어요.')).toBeVisible();
+  await expect(page.getByTestId('spending-total')).toHaveText('−12,000');
+  await expect(page.getByTestId('spending-carried')).toHaveText('12,000');
+  await expect(page.getByText('오늘 체결이 없어요.')).toBeVisible();
   await expect(page.getByRole('button', { name: /번째 지출 .* 없던 일로/ })).toHaveCount(0);
 });
 
@@ -99,8 +99,8 @@ test('after midnight the old form is rejected, the typed amount stays, and the u
   await expect(page.getByRole('heading', { name: '날짜가 바뀌었어요' })).toHaveCount(0);
   await expect(page.getByLabel('금액(원)')).toHaveValue('1000');
   await addButton(page).click();
-  await expect(page.getByRole('heading', { name: '오늘의 범행 기록' })).toBeVisible();
-  await expect(page.getByTestId('spending-total')).toHaveText('1,000원');
+  await expect(page.getByRole('heading', { name: '체결 내역' })).toBeVisible();
+  await expect(page.getByTestId('spending-total')).toHaveText('−1,000');
 });
 
 test('a reception during delete confirmation rejects the stale choice and asks to choose again', async ({ page }) => {
@@ -109,11 +109,11 @@ test('a reception during delete confirmation rejects the stale choice and asks t
   await page.getByRole('button', { name: '5,100원 지우기', exact: true }).click();
   await expect(page.getByText('지출 목록이 바뀌었어요. 최신 기록을 확인한 뒤 다시 선택해주세요.')).toBeVisible();
   await expect(page.getByText('진짜 없던 일로?')).toHaveCount(0);
-  await expect(page.getByTestId('spending-total')).toHaveText('33,600원');
-  await expect(page.getByText('새로 기록된 지출 4건')).toBeVisible();
+  await expect(page.getByTestId('spending-total')).toHaveText('−33,600');
+  await expect(page.getByText('체결 4건')).toBeVisible();
   await page.getByRole('button', { name: '1번째 지출 5,100원 없던 일로' }).click();
   await page.getByRole('button', { name: '5,100원 지우기', exact: true }).click();
-  await expect(page.getByTestId('spending-total')).toHaveText('28,500원');
+  await expect(page.getByTestId('spending-total')).toHaveText('−28,500');
   await expect(page.getByText('반영하지 못했어요')).toHaveCount(0);
 });
 
@@ -126,9 +126,9 @@ test('a failed save keeps the input, shows the failure, and one retry saves once
   await expect(page.getByRole('heading', { name: '자백하기' })).toBeVisible();
   await expect(page.getByLabel('금액(원)')).toHaveValue('1000');
   await addButton(page).click();
-  await expect(page.getByRole('heading', { name: '오늘의 범행 기록' })).toBeVisible();
-  await expect(page.getByTestId('spending-total')).toHaveText('33,400원');
-  await expect(page.getByText('새로 기록된 지출 4건')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '체결 내역' })).toBeVisible();
+  await expect(page.getByTestId('spending-total')).toHaveText('−33,400');
+  await expect(page.getByText('체결 4건')).toBeVisible();
   await expect(page.getByText('반영하지 못했어요')).toHaveCount(0);
 });
 
@@ -137,13 +137,13 @@ test('two presses in the same instant change the ledger once', async ({ page }) 
   await page.getByRole('button', { name: '자백하기' }).click();
   await page.getByLabel('금액(원)').fill('1000');
   await addButton(page).evaluate((element: HTMLElement) => { element.click(); element.click(); });
-  await expect(page.getByRole('heading', { name: '오늘의 범행 기록' })).toBeVisible();
-  await expect(page.getByTestId('spending-total')).toHaveText('33,400원');
-  await expect(page.getByText('새로 기록된 지출 4건')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '체결 내역' })).toBeVisible();
+  await expect(page.getByTestId('spending-total')).toHaveText('−33,400');
+  await expect(page.getByText('체결 4건')).toBeVisible();
   await page.getByRole('button', { name: '4번째 지출 1,000원 없던 일로' }).click();
   await page.getByRole('button', { name: '1,000원 지우기', exact: true }).evaluate((element: HTMLElement) => { element.click(); element.click(); });
-  await expect(page.getByTestId('spending-total')).toHaveText('32,400원');
-  await expect(page.getByText('새로 기록된 지출 3건')).toBeVisible();
+  await expect(page.getByTestId('spending-total')).toHaveText('−32,400');
+  await expect(page.getByText('체결 3건')).toBeVisible();
   await expect(page.getByText('반영하지 못했어요')).toHaveCount(0);
 });
 
@@ -157,9 +157,9 @@ test('a press right after the save succeeded does not save the same spending aga
     for (let turn = 0; turn < 3; turn++) await new Promise(resolve => setTimeout(resolve, 0));
     element.click();
   });
-  await expect(page.getByRole('heading', { name: '오늘의 범행 기록' })).toBeVisible();
-  await expect(page.getByTestId('spending-total')).toHaveText('33,400원');
-  await expect(page.getByText('새로 기록된 지출 4건')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '체결 내역' })).toBeVisible();
+  await expect(page.getByTestId('spending-total')).toHaveText('−33,400');
+  await expect(page.getByText('체결 4건')).toBeVisible();
 });
 
 test('first start cannot add spending', async ({ page }) => {

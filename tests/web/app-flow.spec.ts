@@ -11,8 +11,8 @@ test('first install completes onboarding, edits today and settings, then reaches
   await page.getByRole('button', { name: '자백하기' }).click();
   await page.getByLabel('금액(원)').fill('1000');
   await page.getByRole('button', { name: '자백', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '오늘의 범행 기록', exact: true })).toBeVisible();
-  await expect(page.getByTestId('spending-total')).toHaveText('33,400원');
+  await expect(page.getByRole('heading', { name: '체결 내역', exact: true })).toBeVisible();
+  await expect(page.getByTestId('spending-total')).toHaveText('−33,400');
   await page.getByRole('button', { name: '뒤로' }).click();
   await page.getByRole('tab', { name: '월별' }).click();
   await expect(page.getByTestId('month-total')).toHaveText('−33,400');
@@ -20,13 +20,13 @@ test('first install completes onboarding, edits today and settings, then reaches
   await page.getByRole('link', { name: /^오늘 거래 \d+건$/ }).click();
   await page.getByRole('button', { name: '4번째 지출 1,000원 없던 일로' }).click();
   await page.getByRole('button', { name: '1,000원 지우기', exact: true }).click();
-  await expect(page.getByTestId('spending-total')).toHaveText('32,400원');
+  await expect(page.getByTestId('spending-total')).toHaveText('−32,400');
   await page.getByRole('button', { name: '뒤로' }).click();
   await page.getByRole('tab', { name: '설정' }).click();
   await page.getByRole('button', { name: '내 기준 바꾸기' }).click();
   await page.getByRole('radio', { name: '학생' }).click();
   await page.getByRole('button', { name: '저장', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '종목 정보', exact: true })).toBeVisible();
   await page.getByRole('link', { name: '결제 문자 연결하기' }).click();
   await expect(page.getByRole('heading', { name: '결제 문자 연결', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '뒤로' }).click();

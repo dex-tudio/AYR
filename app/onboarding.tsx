@@ -8,10 +8,8 @@ import { SourcePicker } from '../src/components/SourcePicker';
 import { Alert, Body, Button, Card, MoreLink } from '../src/components/ui';
 import { useActiveRefresh, useLedger } from '../src/state/LedgerProvider';
 import { useSettingsDraft } from '../src/state/useSettingsDraft';
-import { useTheme } from '../src/theme';
+import { fonts, useTheme } from '../src/theme';
 
-// The interrogation room is dark in both color schemes, so these do not follow the theme.
-const room = { background: '#1B1B22', ink: '#FFFFFF', dim: '#C9C9D2', track: '#3A3A46', fill: '#FFD43B' };
 const titles = ['님 정체가 뭐임?', '어떻게 결제하나요?', '잠금화면에서 만나요.', '문자가 오면, 자동으로.', '이제 연결을 확인해요.'];
 
 export default function Onboarding() {
@@ -36,16 +34,15 @@ export default function Onboarding() {
     if (step < 5) setStep(step + 1);
     else if (again) router.replace('/');
   };
-  return <ScreenFrame title={titles[step - 1]} background={room.background} ink={room.ink} onBack={again ? close : undefined} backLabel={again ? '그만하기' : undefined}>
-    <View accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: 5, now: step, text: `5단계 중 ${step}단계` }} style={[styles.progress, { backgroundColor: room.track }]}>
-      <View style={[styles.fill, { width: `${step * 20}%`, backgroundColor: room.fill }]} />
+  return <ScreenFrame title={titles[step - 1]} onBack={again ? close : undefined} backLabel={again ? '그만하기' : undefined}>
+    <View accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: 5, now: step, text: `5단계 중 ${step}단계` }} style={[styles.progress, { backgroundColor: theme.line }]}>
+      <View style={[styles.fill, { width: `${step * 20}%`, backgroundColor: theme.fall }]} />
     </View>
-    <Text style={{ color: room.dim, fontSize: 12 }}>심문 {step}/5</Text>
+    <Text style={{ color: theme.muted, fontSize: 12, fontFamily: fonts.number }}>심문 {step}/5</Text>
     {draft && snapshot && metadata && <>
       {step === 1 && <Card title="내 생활에 맞는 기준">
         <IdentityBudgetFields metadata={metadata} identity={draft.identity} budget={draft.dailyBudget}
           onIdentity={pickIdentity} onBudget={dailyBudget => update({ dailyBudget })} />
-        <Body>나중에 설정에서 바꿀 수 있어요.</Body>
         <MoreLink topic="budget" />
       </Card>}
       {step === 2 && <>
@@ -53,7 +50,6 @@ export default function Onboarding() {
           <SourcePicker metadata={metadata} selected={draft.sources} onChange={sources => update({ sources })} />
           {draft.sources.length === 0 && <Text style={{ color: theme.halt, fontSize: 14 }}>연결할 결제 수단을 하나 골라주세요.</Text>}
         </Card>
-        <Text style={{ color: room.dim, fontSize: 14, lineHeight: 22 }}>쓰는 수단만 켜주세요. 나중에 설정에서 바꿀 수 있어요.</Text>
       </>}
       {step === 3 && <DisplayGuide snapshot={snapshot} />}
       {step === 4 && <AutomationGuide snapshot={snapshot} />}
@@ -62,12 +58,12 @@ export default function Onboarding() {
       <View style={styles.nav}>
         {step > 1 && <Pressable accessibilityRole="button" accessibilityLabel="이전" accessibilityState={{ disabled: mutating }} disabled={mutating}
           onPress={() => setStep(step - 1)} style={[styles.back, { opacity: mutating ? 0.5 : 1 }]}>
-          <Text style={{ color: room.ink, fontSize: 16 }}>이전</Text>
+          <Text style={{ color: theme.fall, fontSize: 16 }}>이전</Text>
         </Pressable>}
         <Button label={step === 5 ? '시작하기' : '다음'} tone="primary" disabled={!request || mutating} onPress={() => void advance()} />
       </View>
     </>}
-    <Text style={{ color: room.dim, fontSize: 12, textAlign: 'center' }}>기록은 이 폰 밖으로 안 나갑니다.</Text>
+    <Body small>기록은 이 폰 밖으로 안 나갑니다.</Body>
   </ScreenFrame>;
 }
 const styles = StyleSheet.create({

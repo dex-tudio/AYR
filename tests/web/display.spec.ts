@@ -9,7 +9,7 @@ const openSettings = async (page: Page) => {
   await tab.click();
   // Today has the same link; wait for the lazy settings route before choosing it.
   await expect(tab).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '종목 정보', exact: true })).toBeVisible();
 };
 const openDisplay = async (page: Page, scenario = 'default') => {
   await page.goto(`/?scenario=${scenario}`);
@@ -90,7 +90,7 @@ test('an amount changed in the app shows up in the preview and turns to the exce
   await page.getByRole('button', { name: '자백하기' }).click();
   await page.getByLabel('금액(원)').fill('20000');
   await page.getByRole('button', { name: '자백', exact: true }).click();
-  await expect(page.getByTestId('spending-total')).toHaveText('52,400원');
+  await expect(page.getByTestId('spending-total')).toHaveText('−52,400');
   await page.getByRole('button', { name: '뒤로' }).click();
   await openSettings(page);
   await page.getByRole('link', { name: '잠금화면 설정하기' }).click();

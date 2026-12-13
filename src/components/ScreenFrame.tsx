@@ -13,21 +13,19 @@ export function useClose(fallback: '/spending' | '/' | '/settings') {
 }
 
 // Screens share one read-failure alert with a retry button and one loading text, so none repeats them.
-export function ScreenFrame({ title, onBack, backLabel = '뒤로', children, background, ink }: { title: string; onBack?: () => void; backLabel?: string; children: ReactNode; background?: string; ink?: string }) {
+export function ScreenFrame({ title, onBack, backLabel = '뒤로', children }: { title: string; onBack?: () => void; backLabel?: string; children: ReactNode }) {
   const theme = useTheme();
   const { store, snapshot, readError } = useLedger();
   // A read that failed inside the ledger (no ledger, an error) is as much a read failure as a thrown one.
   const message = readError ?? snapshot?.error?.message;
-  return <SafeAreaView style={[styles.safe, { backgroundColor: background ?? theme.bg }]}>
+  return <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
     <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       {onBack && <Pressable accessibilityRole="button" accessibilityLabel={backLabel} onPress={onBack} style={styles.back}>
-        <Text style={{ color: ink ?? theme.text, fontSize: 16 }}>‹ {backLabel}</Text>
+        <Text style={{ color: theme.fall, fontSize: 16 }}>‹ {backLabel}</Text>
       </Pressable>}
       <Text testID={Platform.OS === 'ios' && snapshot && !message ? 'ayr-native-connected' : undefined}
-        accessibilityRole="header" style={[styles.title, { color: ink ?? theme.text }]}>{title}</Text>
-      {message ? <Alert message={message} onRetry={() => void store.reload()} /> : !snapshot && (ink
-        ? <Text style={{ color: ink, fontSize: 14, lineHeight: 22 }}>기록을 불러오고 있어요.</Text>
-        : <Body>기록을 불러오고 있어요.</Body>)}
+        accessibilityRole="header" style={[styles.title, { color: theme.text }]}>{title}</Text>
+      {message ? <Alert message={message} onRetry={() => void store.reload()} /> : !snapshot && <Body>기록을 불러오고 있어요.</Body>}
       {children}
     </ScrollView>
   </SafeAreaView>;

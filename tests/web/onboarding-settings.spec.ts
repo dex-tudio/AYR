@@ -19,7 +19,7 @@ const stubClipboard = (page: Page, works: boolean) => page.addInitScript(ok => {
 const openSettings = async (page: Page, scenario = 'default') => {
   await page.goto(`/?scenario=${scenario}`);
   await page.getByRole('tab', { name: '설정' }).click();
-  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '종목 정보', exact: true })).toBeVisible();
 };
 
 for (const [path, text] of [['/connection', 'KB국민체크'], ['/connection-check', '[Web발신] KB국민체크 AYR테스트']]) {
@@ -60,7 +60,7 @@ test('a first start goes to onboarding and walks five steps with back and forwar
   expect(await noOverflow(page)).toBe(true);
   await next(page).click();
   await step(page, titles[2]);
-  await expect(page.getByText('iPhone에서 가능한 기능이에요')).toBeVisible();
+  await expect(page.getByText('iPhone에서만 보여요. 여기서는 모양만 미리 봐요.')).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await next(page).click();
   await step(page, titles[3]);
@@ -100,14 +100,13 @@ test('a new identity brings its default budget, and invalid budgets block the ne
   await expect(page.getByRole('radio', { name: '취준생' })).toBeChecked();
 });
 
-test('picking an identity card shows its charge and stamps only that card as confirmed', async ({ page }) => {
+test('picking an identity card stamps only that card as confirmed', async ({ page }) => {
   await page.goto('/?scenario=firstStart');
   await page.getByRole('radio', { name: '취준생' }).click();
   const card = page.getByRole('radio', { name: '취준생' });
-  await expect(card.getByText('혐의: 스터디 카페 장기 투숙')).toBeVisible();
   await expect(card.getByText('확인됨')).toBeVisible();
-  await expect(card.getByText('하루 기준 30,000원')).toBeVisible();
-  await expect(page.getByRole('radio', { name: '학생' }).getByText('혐의: 떡볶이 상습 섭취')).toBeVisible();
+  await expect(card.getByText('하루 기준 30,000')).toBeVisible();
+  await expect(page.getByRole('radio', { name: '학생' }).getByText('하루 기준 20,000')).toBeVisible();
   await expect(page.getByRole('radio', { name: '학생' }).getByText('확인됨')).toHaveCount(0);
   await expect(page.getByText('확인됨')).toHaveCount(1);
   await expect(page.getByText('기록은 이 폰 밖으로 안 나갑니다.')).toBeVisible();
@@ -137,7 +136,7 @@ test('the dark stamp stays readable and never covers the name or the budget line
   });
   expect(contrast).toBeGreaterThanOrEqual(4.5);
   const stampBox = (await stamp.boundingBox())!;
-  for (const text of ['취준생', '하루 기준 30,000원']) {
+  for (const text of ['취준생', '하루 기준 30,000']) {
     const box = (await card.getByText(text, { exact: true }).boundingBox())!;
     const apart = stampBox.x >= box.x + box.width || box.x >= stampBox.x + stampBox.width || stampBox.y >= box.y + box.height || box.y >= stampBox.y + stampBox.height;
     expect(apart, `${text} is covered by the stamp`).toBe(true);
@@ -233,7 +232,8 @@ test('finishing onboarding without any reception shows no connection success', a
   for (let index = 0; index < 4; index += 1) await next(page).click();
   await step(page, titles[4]);
   await expect(shown(page, '아직 도착한 결제 문자가 없어요')).toBeVisible();
-  await expect(page.getByText('확인은 설정을 마친 뒤 다음 평소 결제 때 해도 돼요.', { exact: false })).toBeVisible();
+  // The longer "check later" advice moved to 알아두기; the screen keeps its one guide line.
+  await expect(page.getByText('오늘 쓴 돈에는 더해지지 않아요.', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: '시작하기', exact: true }).click();
   await expect(page.getByTestId('today-total')).toBeVisible();
   await expect(shown(page, '아직 도착한 결제 문자가 없어요')).toBeVisible();
@@ -244,8 +244,8 @@ test('finishing onboarding without any reception shows no connection success', a
 test('settings show the values and editing changes identity, budget and monthly budget', async ({ page }) => {
   await openSettings(page);
   await expect(page.getByText('직장인', { exact: true })).toBeVisible();
-  await expect(page.getByText('50,000원', { exact: true })).toBeVisible();
-  await expect(page.getByText('1,500,000원', { exact: true })).toBeVisible();
+  await expect(page.getByText('50,000', { exact: true })).toBeVisible();
+  await expect(page.getByText('1,500,000', { exact: true })).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await page.getByRole('button', { name: '내 기준 바꾸기' }).click();
   await expect(page.getByRole('heading', { name: '내 기준 바꾸기' })).toBeVisible();
@@ -254,9 +254,9 @@ test('settings show the values and editing changes identity, budget and monthly 
   await page.getByRole('switch', { name: '월 예산 직접 입력' }).click();
   await expect(page.getByLabel('월 예산(원)')).toHaveCount(0);
   await page.getByRole('button', { name: '저장', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '종목 정보', exact: true })).toBeVisible();
   await expect(page.getByText('취준생', { exact: true })).toBeVisible();
-  await expect(page.getByText('30,000원', { exact: true })).toBeVisible();
+  await expect(page.getByText('30,000', { exact: true })).toBeVisible();
   await expect(page.getByText('하루 기준 × 그 달 일수', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: '오늘' }).click();
   // 32,400 against the new 30,000 budget: past it, so the job seeker's over-budget title.
@@ -279,8 +279,8 @@ test('editing rejects bad budgets and cancel changes nothing', async ({ page }) 
   await page.getByLabel('월 예산(원)').fill('1000000');
   await expect(save).toBeEnabled();
   await page.getByRole('button', { name: '취소' }).click();
-  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
-  await expect(page.getByText('1,500,000원', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '종목 정보', exact: true })).toBeVisible();
+  await expect(page.getByText('1,500,000', { exact: true })).toBeVisible();
 });
 
 test('a failed settings save keeps the form open and one retry saves', async ({ page }) => {
@@ -292,7 +292,7 @@ test('a failed settings save keeps the form open and one retry saves', async ({ 
   await expect(page.getByRole('heading', { name: '내 기준 바꾸기' })).toBeVisible();
   await expect(budget(page)).toHaveValue('20000');
   await page.getByRole('button', { name: '저장', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '종목 정보', exact: true })).toBeVisible();
   await expect(page.getByText('학생', { exact: true })).toBeVisible();
 });
 
@@ -300,7 +300,7 @@ test('the display guide marks iPhone-only features as a design preview on the we
   await openSettings(page);
   await page.getByRole('link', { name: '잠금화면 설정하기' }).click();
   await expect(page.getByRole('heading', { name: '잠금화면 표시' })).toBeVisible();
-  await expect(page.getByText('iPhone에서 가능한 기능이에요')).toBeVisible();
+  await expect(page.getByText('iPhone에서만 보여요. 여기서는 모양만 미리 봐요.')).toBeVisible();
   await expect(page.getByText('1. 잠금화면을 길게 누르고 사용자화를 선택하세요.')).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
 });
@@ -360,7 +360,7 @@ test('a saved list that holds an unsupported source can still be edited and save
   await expect(save).toBeEnabled();
   await page.getByRole('radio', { name: '학생' }).click();
   await save.click();
-  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '종목 정보', exact: true })).toBeVisible();
   await expect(page.getByText('학생', { exact: true })).toBeVisible();
 });
 
@@ -383,7 +383,7 @@ test('settings can walk the onboarding again without losing records or pausing c
   await expect(page.getByText('심문 1/5')).toBeVisible();
   // Leaving midway returns to settings and keeps the onboarding finished.
   await page.getByRole('button', { name: '그만하기' }).click();
-  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '종목 정보', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '처음 설정 다시 하기' }).click();
   await page.getByRole('radio', { name: '취준생' }).click();
   for (const title of titles.slice(1)) {
@@ -401,5 +401,5 @@ test('settings gathers long notes in one screen', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '알아두기', exact: true })).toBeVisible();
   await expect(page.getByText('문자 내용과 가게 이름은 저장하지 않아요')).toBeVisible();
   await page.getByRole('button', { name: '뒤로' }).click();
-  await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '종목 정보', exact: true })).toBeVisible();
 });

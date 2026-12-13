@@ -16,5 +16,5 @@ export function SourcePicker({ metadata, selected, onChange }: { metadata: AppSn
   })}</>;
 }
 const styles = StyleSheet.create({
-  row: { minHeight: 52, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  row: { minHeight: 52, borderBottomWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

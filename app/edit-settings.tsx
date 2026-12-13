@@ -28,7 +28,6 @@ export default function EditSettings() {
       <Card title="신분·하루 기준">
         <IdentityBudgetFields metadata={metadata} identity={draft.identity} budget={draft.dailyBudget}
           onIdentity={pickIdentity} onBudget={dailyBudget => update({ dailyBudget })} />
-        <Body>바꿔도 오늘 쓴 돈은 그대로예요.</Body>
       </Card>
       <Card title="월 예산">
         <View style={styles.toggle}>

@@ -43,10 +43,10 @@ export default function AddSpending() {
         <TextInput accessibilityLabel="금액(원)" placeholder="금액(원)" placeholderTextColor={theme.muted}
           value={text} onChangeText={setText} keyboardType="number-pad" inputMode="numeric" editable={!mutating}
           style={[styles.input, { color: theme.text, borderColor: theme.line }]} />
-        <Text style={{ color: theme.muted, fontSize: 14 }}>1~{formatMoney(maximum)} 사이의 숫자로 적어주세요.</Text>
+        {text !== '' && amount === null && <Text style={{ color: theme.halt, fontSize: 14 }}>1~{formatMoney(maximum)} 사이의 숫자로 적어주세요.</Text>}
         {amount !== null && <Text testID="add-preview" style={{ color: theme.text, fontSize: 16 }}>{formatMoney(amount)}을 더해요</Text>}
       </Card>
-      <Body>결제 문자가 오면 두 번 더해질 수 있어요.</Body>
+      <Body small>결제 문자가 오면 두 번 더해질 수 있어요.</Body>
       <MoreLink topic="manual" />
       {dayChanged && <View accessibilityRole="alert">
         <Card title="날짜가 바뀌었어요">

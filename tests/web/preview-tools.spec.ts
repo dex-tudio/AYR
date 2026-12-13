@@ -52,7 +52,7 @@ test('restart goes back to the fake starting values', async ({ page }) => {
   await page.getByRole('button', { name: '자백하기' }).click();
   await page.getByLabel('금액(원)').fill('5100');
   await page.getByRole('button', { name: '자백', exact: true }).click();
-  await expect(page.getByTestId('spending-total')).toHaveText('37,500원');
+  await expect(page.getByTestId('spending-total')).toHaveText('−37,500');
   await page.getByRole('button', { name: '다시 시작' }).click();
   await expect(page.getByTestId('today-total')).toHaveText('−32,400');
 });
