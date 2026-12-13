@@ -31,7 +31,7 @@ test('first install completes onboarding, edits today and settings, then reaches
   await expect(page.getByRole('heading', { name: '결제 문자 연결', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '뒤로' }).click();
   await page.getByRole('link', { name: '잠금화면 설정하기' }).click();
-  await expect(page.getByTestId('lock-widget-amount')).toHaveText('32,400원');
+  await expect(page.getByTestId('lock-widget-amount')).toHaveText('−32,400');
   await expect(page.getByText('미리보기 · 가짜 기록')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
