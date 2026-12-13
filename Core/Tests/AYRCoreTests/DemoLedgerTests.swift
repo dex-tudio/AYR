@@ -14,7 +14,7 @@ final class DemoLedgerTests: XCTestCase {
     }
 
     func testDemoIsAWorkerWithThreeTimedPaymentsToday() {
-        let now = at("2026-12-14", 9, 30)
+        let now = at("2026-12-14", 21, 0)
         let demo = SpendingLedger.demo(now: now, calendar: calendar)
         XCTAssertTrue(demo.onboardingCompleted)
         XCTAssertEqual(demo.settings.identity, .worker)
@@ -33,6 +33,16 @@ final class DemoLedgerTests: XCTestCase {
         XCTAssertNil(summary.days[14].total, "tomorrow has no record")
         XCTAssertGreaterThan(summary.phraseCounts["님 부자임?", default: 0], 0, "at least one over-budget day")
         XCTAssertNil(demo.firstDay.flatMap { $0 < "2026-12-01" ? $0 : nil }, "nothing before this month")
+    }
+
+    func testDemoNeverShowsAPaymentLaterThanNow() {
+        let now = at("2026-12-14", 0, 50)
+        let demo = SpendingLedger.demo(now: now, calendar: calendar)
+        let times = demo.current.approvalTimes.compactMap { $0 }
+        XCTAssertEqual(times.count, 3)
+        XCTAssertTrue(times.allSatisfy { $0 <= now && $0 >= at("2026-12-14", 0, 0) })
+        XCTAssertEqual(times, times.sorted())
+        XCTAssertEqual(demo.current.day, "2026-12-14")
     }
 
     func testDemoOnTheFirstOfTheMonthHasOnlyToday() {
