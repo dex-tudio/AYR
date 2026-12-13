@@ -3,6 +3,16 @@ import XCTest
 @testable import AYRCore
 
 final class AYRCoreTests: XCTestCase {
+    func testRankTitlesFollowIdentityAndBand() {
+        XCTAssertEqual(Identity.student.rankTitles, ["사실상 재벌 2세", "용돈 탕진 중", "가족 연대보증"])
+        XCTAssertEqual(Identity.jobSeeker.rankTitles, ["합격보다 절약", "면접비 개인파산", "부자 코스프레"])
+        XCTAssertEqual(Identity.worker.rankTitles, ["퇴사 자금 적립", "월급 도둑맞음", "퇴사 불가 확정"])
+        XCTAssertEqual(rankTitle(.worker, total: 24_999, budget: 50_000), "퇴사 자금 적립")
+        XCTAssertEqual(rankTitle(.worker, total: 25_000, budget: 50_000), "월급 도둑맞음")
+        XCTAssertEqual(rankTitle(.worker, total: 50_000, budget: 50_000), "퇴사 불가 확정")
+        XCTAssertEqual(rankTitle(.student, total: 1, budget: 1), "가족 연대보증")
+    }
+
     func testPhraseBoundaries() {
         let budget = Identity.student.defaultBudget // 20,000원
         XCTAssertEqual(phrase(total: 0, budget: budget), "아직은 여유 있네")

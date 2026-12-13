@@ -27,6 +27,8 @@ export default function Monthly() {
   useActiveRefresh();
   useActiveMonthRefresh();
   const message = error ?? ledger.readError ?? ledger.snapshot?.error?.message;
+  const identity = ledger.snapshot?.metadata.identities.find(item => item.raw === ledger.snapshot?.ledger?.settings.identity);
+  const badge = month ? monthBadge(month.phraseCounts, identity?.titles) : null;
   const nav = (label: string, mark: string, target: number, enabled: boolean) =>
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !enabled }} disabled={!enabled}
       onPress={() => store.select(target)} style={[styles.nav, { opacity: enabled ? 1 : 0.35 }]}>
@@ -39,7 +41,7 @@ export default function Monthly() {
     <ScrollView contentContainerStyle={styles.page} refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
       <View style={styles.titleRow}>
         <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>지갑이 도감</Text>
-        {month && <View style={styles.badge}><Text testID="month-badge" style={styles.badgeText}>칭호: {monthBadge(month.phraseCounts)}</Text></View>}
+        {month && badge && <View style={styles.badge}><Text testID="month-badge" style={styles.badgeText}>칭호: {badge}</Text></View>}
       </View>
       <View style={styles.monthRow}>
         {nav('이전 달', '‹', offset - 1, month?.canGoPrevious ?? offset > monthOffsets.oldest)}

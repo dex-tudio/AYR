@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatMoney } from '../ledger/contracts';
 import type { AppSnapshot, Band } from '../ledger/contracts';
-import { amountLabel, convertAmount, nextUnit, pokeLine, type AmountUnit } from '../fun';
+import { amountLabel, convertAmount, nextUnit, type AmountUnit } from '../fun';
 import { FitAmount } from './FitAmount';
 import { WalletCritter } from './WalletCritter';
 import { fonts, useTheme } from '../theme';
@@ -32,7 +32,6 @@ export function TodaySummary({ snapshot, title }: { snapshot: AppSnapshot; title
     </View>
     <View style={[styles.bubble, { backgroundColor: theme.surface, borderColor: theme.line, shadowColor: theme.shadow }]}>
       <Text maxFontSizeMultiplier={1.3} style={{ color: theme.text, fontSize: 34, lineHeight: 42, fontFamily: fonts.display, fontWeight: '400' }}>{ledger.phrase}</Text>
-      <Text style={{ color: theme.muted, fontSize: 15, lineHeight: 22 }}>지갑이: “{pokeLine(band, pokes)}”</Text>
       <View style={[styles.tail, { backgroundColor: theme.surface, borderColor: theme.line }]} />
     </View>
     <WalletCritter band={band} size={240} onPoke={() => setPoked({ band, count: pokes + 1 })} />

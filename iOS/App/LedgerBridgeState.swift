@@ -140,7 +140,10 @@ enum LedgerBridgeState {
             "resettingRecords": resettingRecords,
             "metadata": [
                 "maximumMoney": String(maximumMoney),
-                "identities": Identity.allCases.map { ["raw": $0.rawValue, "title": $0.title, "defaultBudget": String($0.defaultBudget)] },
+                "identities": Identity.allCases.map {
+                    ["raw": $0.rawValue, "title": $0.title, "defaultBudget": String($0.defaultBudget),
+                     "titles": ["calm": $0.rankTitles[0], "caution": $0.rankTitles[1], "exceeded": $0.rankTitles[2]]] as [String: Any]
+                },
                 "sources": PaymentSource.allCases.map {
                     ["raw": $0.rawValue, "title": $0.title, "isSupported": $0.isSupported,
                      "filterKeyword": $0.filterKeyword as Any? ?? NSNull(), "testText": $0.testMessage,

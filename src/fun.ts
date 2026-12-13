@@ -33,26 +33,22 @@ export function amountLabel(total: Money, unit: AmountUnit): string {
   return unit === 'won' ? `오늘 쓴 돈 ${formatMoney(total)}` : `오늘 쓴 돈 ${formatMoney(total)}, ${text}`;
 }
 
-export const pokeLines: Record<Band, string[]> = {
-  calm: ['배불러~ 오늘은 내가 쏜다', '간지러워 ㅋㅋ', '찌르지 마, 이자 붙어'],
-  caution: ['지금 찌를 때야?', '숨 좀 쉬자 숨 좀', '나 다이어트 한 적 없는데'],
-  exceeded: ['털어도 먼지만 나와', '나방이 이사 갔어', '선글라스는 눈물 가리려고 낀 거야'],
-};
-
-export function pokeLine(band: Band, count: number): string {
-  const safe = Number.isInteger(count) && count >= 0 ? count : 0;
-  return pokeLines[band][safe % 3];
+export type RankTitles = Record<Band, string>;
+/** Today's title for the identity's titles and the current band; null for an identity the app does not know. */
+export function rankTitle(titles: RankTitles | undefined, band: Band): string | null {
+  return titles ? titles[band] : null;
 }
 
-const badges: Record<Band, string> = { exceeded: '편의점 VIP', caution: '아슬아슬 줄타기꾼', calm: '지갑 지킴이' };
 // Ties go to the heavier band: exceeded, then caution, then calm.
 const tiePriority: Band[] = ['exceeded', 'caution', 'calm'];
 
-export function monthBadge(counts: { band: Band; days: number }[]): string {
+/** The month's title: the identity's title for the band with the most days. */
+export function monthBadge(counts: { band: Band; days: number }[], titles: RankTitles | undefined): string | null {
+  if (!titles) return null;
   const totals: Record<Band, number> = { calm: 0, caution: 0, exceeded: 0 };
   for (const { band, days } of counts) totals[band] += days;
   if (tiePriority.reduce((sum, band) => sum + totals[band], 0) === 0) return '칭호 대기 중';
   let top = tiePriority[0];
   for (const band of tiePriority) if (totals[band] > totals[top]) top = band;
-  return badges[top];
+  return titles[top];
 }

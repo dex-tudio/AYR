@@ -27,9 +27,9 @@ const ignoredReception = '지원하는 결제 문자가 아니어서 지출에 �
 const testReception = '확인용 문자가 도착했어요. 지출에는 더하지 않았어요.';
 
 const identities = [
-  { raw: 'student', title: '학생', defaultBudget: '20000' },
-  { raw: 'jobSeeker', title: '취준생', defaultBudget: '30000' },
-  { raw: 'worker', title: '직장인', defaultBudget: '50000' },
+  { raw: 'student', title: '학생', defaultBudget: '20000', titles: { calm: '사실상 재벌 2세', caution: '용돈 탕진 중', exceeded: '가족 연대보증' } },
+  { raw: 'jobSeeker', title: '취준생', defaultBudget: '30000', titles: { calm: '합격보다 절약', caution: '면접비 개인파산', exceeded: '부자 코스프레' } },
+  { raw: 'worker', title: '직장인', defaultBudget: '50000', titles: { calm: '퇴사 자금 적립', caution: '월급 도둑맞음', exceeded: '퇴사 불가 확정' } },
 ];
 const sourceInfos = [
   { raw: 'kbCheckSMS', title: 'KB국민 체크카드 · 문자', isSupported: true, filterKeyword: 'KB국민체크', testText: '[Web발신] KB국민체크 AYR테스트', instructions: 'KB국민카드 카드사용알림을 문자로 받도록 설정해주세요.' },

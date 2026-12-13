@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { amountLabel, convertAmount, monthBadge, nextUnit, pokeLine } from '../fun.ts';
+import { amountLabel, convertAmount, monthBadge, nextUnit, rankTitle } from '../fun.ts';
+import { PreviewLedger } from '../ledger/preview.ts';
+import { readFileSync } from 'node:fs';
 import { formatMoney } from '../ledger/contracts.ts';
 
 test('convertAmount keeps won as the exact amount', () => {
@@ -41,21 +43,29 @@ test('amountLabel adds the conversion only for non-won units', () => {
   assert.equal(amountLabel('12000', 'gukbap'), '오늘 쓴 돈 12,000원, 국밥 1.2그릇');
   assert.equal(amountLabel('12000', 'won'), '오늘 쓴 돈 12,000원');
 });
-test('pokeLine picks by count modulo 3 and treats bad counts as 0', () => {
-  assert.equal(pokeLine('calm', 0), '배불러~ 오늘은 내가 쏜다');
-  assert.equal(pokeLine('exceeded', 4), '나방이 이사 갔어');
-  assert.equal(pokeLine('caution', -1), '지금 찌를 때야?');
-  assert.equal(pokeLine('caution', 1.5), '지금 찌를 때야?');
-  assert.equal(pokeLine('calm', 3), '배불러~ 오늘은 내가 쏜다');
-});
+const titles = { calm: '퇴사 자금 적립', caution: '월급 도둑맞음', exceeded: '퇴사 불가 확정' };
 test('monthBadge waits when no day is recorded', () => {
-  assert.equal(monthBadge([{ band: 'calm', days: 0 }, { band: 'caution', days: 0 }, { band: 'exceeded', days: 0 }]), '칭호 대기 중');
+  assert.equal(monthBadge([{ band: 'calm', days: 0 }, { band: 'caution', days: 0 }, { band: 'exceeded', days: 0 }], titles), '칭호 대기 중');
 });
-test('monthBadge picks the band with the most days', () => {
-  assert.equal(monthBadge([{ band: 'calm', days: 5 }, { band: 'caution', days: 2 }, { band: 'exceeded', days: 5 }]), '편의점 VIP');
-  assert.equal(monthBadge([{ band: 'calm', days: 4 }, { band: 'caution', days: 1 }, { band: 'exceeded', days: 0 }]), '지갑 지킴이');
+test('monthBadge picks the band with the most days and names it with the identity title', () => {
+  assert.equal(monthBadge([{ band: 'calm', days: 5 }, { band: 'caution', days: 2 }, { band: 'exceeded', days: 5 }], titles), '퇴사 불가 확정');
+  assert.equal(monthBadge([{ band: 'calm', days: 4 }, { band: 'caution', days: 1 }, { band: 'exceeded', days: 0 }], titles), '퇴사 자금 적립');
 });
 test('monthBadge breaks ties toward exceeded, then caution, then calm', () => {
-  assert.equal(monthBadge([{ band: 'calm', days: 3 }, { band: 'caution', days: 3 }, { band: 'exceeded', days: 0 }]), '아슬아슬 줄타기꾼');
-  assert.equal(monthBadge([{ band: 'calm', days: 3 }, { band: 'caution', days: 0 }, { band: 'exceeded', days: 3 }]), '편의점 VIP');
+  assert.equal(monthBadge([{ band: 'calm', days: 3 }, { band: 'caution', days: 3 }, { band: 'exceeded', days: 0 }], titles), '월급 도둑맞음');
+  assert.equal(monthBadge([{ band: 'calm', days: 3 }, { band: 'caution', days: 0 }, { band: 'exceeded', days: 3 }], titles), '퇴사 불가 확정');
+});
+test('an unknown identity has no title', () => {
+  assert.equal(monthBadge([{ band: 'calm', days: 3 }, { band: 'caution', days: 0 }, { band: 'exceeded', days: 0 }], undefined), null);
+  assert.equal(rankTitle(undefined, 'calm'), null);
+  assert.equal(rankTitle(titles, 'caution'), '월급 도둑맞음');
+});
+test('the preview identities carry the same titles as Core', async () => {
+  const core = readFileSync(new URL('../../Core/Sources/AYRCore/AYRCore.swift', import.meta.url), 'utf8');
+  const { metadata } = await new PreviewLedger().getSnapshot();
+  assert.equal(metadata.identities.length, 3);
+  for (const item of metadata.identities) {
+    const { calm, caution, exceeded } = item.titles;
+    assert.ok(core.includes(`case .${item.raw}: ["${calm}", "${caution}", "${exceeded}"]`), item.raw);
+  }
 });

@@ -1,5 +1,5 @@
 export type Money = string;
-export type IdentityInfo = { raw: string; title: string; defaultBudget: Money };
+export type IdentityInfo = { raw: string; title: string; defaultBudget: Money; titles: { calm: string; caution: string; exceeded: string } };
 export type SourceInfo = {
   raw: string; title: string; isSupported: boolean; filterKeyword: string | null;
   testText: string; instructions: string;

@@ -19,6 +19,15 @@ public enum Identity: String, CaseIterable, Codable, Sendable {
         case .worker: 50_000
         }
     }
+
+    /// 칭호(DESIGN.md): 여유 · 좀 씀 · 기준 초과 순서.
+    public var rankTitles: [String] {
+        switch self {
+        case .student: ["사실상 재벌 2세", "용돈 탕진 중", "가족 연대보증"]
+        case .jobSeeker: ["합격보다 절약", "면접비 개인파산", "부자 코스프레"]
+        case .worker: ["퇴사 자금 적립", "월급 도둑맞음", "퇴사 불가 확정"]
+        }
+    }
 }
 
 public let maximumMoney = Int.max / 366
@@ -28,6 +37,13 @@ public func phrase(total: Int, budget: Int) -> String {
     if total < budget / 2 + budget % 2 { return "아직은 여유 있네" }
     if total < budget { return "오늘 좀 쓰는데?" }
     return "님 부자임?"
+}
+
+/// 신분과 오늘 합계로 정한 칭호. 구간 경계는 `phrase`와 같다.
+public func rankTitle(_ identity: Identity, total: Int, budget: Int) -> String {
+    if total < budget / 2 + budget % 2 { return identity.rankTitles[0] }
+    if total < budget { return identity.rankTitles[1] }
+    return identity.rankTitles[2]
 }
 
 public func banner(total: Int, budget: Int) -> String {
