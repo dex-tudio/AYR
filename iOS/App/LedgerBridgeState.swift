@@ -112,7 +112,7 @@ enum LedgerBridgeState {
 
     static func snapshot(ledger: SpendingLedger?, error: String? = nil, canReset: Bool = false,
                          activityNotice: String? = nil, activityEnabled: Bool = false,
-                         resettingRecords: Bool = false) throws -> [String: Any] {
+                         resettingRecords: Bool = false, demoMode: Bool = false) throws -> [String: Any] {
         var ledgerValue: Any = NSNull()
         if let ledger {
             let total = ledger.current.total
@@ -138,7 +138,7 @@ enum LedgerBridgeState {
             "ledger": ledgerValue,
             "error": error.map { ["message": $0, "canReset": canReset] as [String: Any] } as Any? ?? NSNull(),
             "activityNotice": activityNotice as Any? ?? NSNull(), "activityEnabled": activityEnabled,
-            "resettingRecords": resettingRecords,
+            "resettingRecords": resettingRecords, "demoMode": demoMode,
             "metadata": [
                 "maximumMoney": String(maximumMoney),
                 "identities": Identity.allCases.map {

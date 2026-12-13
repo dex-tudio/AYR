@@ -242,6 +242,20 @@ do {
         let remaining = try protectedStore.read(now: today)
         try check(remaining.current.total == 250 && remaining.current.approvals.isEmpty, "only new spending removed")
     }
+    try run("demo mode shows the example while payments keep going to the real ledger") {
+        let store = SpendingStore(directory: directory.appendingPathComponent("demo"))
+        try store.modify { $0.completeOnboarding() }
+        try check(!store.demoMode && store.display() == store.read(), "off shows the real ledger")
+        try store.setDemoMode(true)
+        try check(SpendingStore(directory: directory.appendingPathComponent("demo")).demoMode, "the flag survives a new store (app restart)")
+        try check(store.display().current.approvals == [4_800, 9_600, 18_000], "on shows the example")
+        _ = try store.modify { try $0.receive(approval) }
+        try check(store.read().current.total == 100, "a payment during demo mode is saved to the real ledger")
+        try check(store.display().current.approvals == [4_800, 9_600, 18_000], "and the example stays as it was")
+        try store.setDemoMode(false)
+        try store.setDemoMode(false)
+        try check(!store.demoMode && store.display().current.total == 100, "off again shows the real payment at once")
+    }
     print("Storage checks: \(passed) passed")
 } catch {
     print("FAIL \(error)")

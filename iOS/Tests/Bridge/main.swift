@@ -13,6 +13,9 @@ let current = (snapshot["ledger"] as! [String: Any])["current"] as! [String: Any
 check(current["total"] as? String == "9007199254740993")
 check(current["budget"] as? String == String(maximumMoney))
 check(current["approvalTimes"] as? [String] == ["2026-11-11T12:00:00Z"])
+check(snapshot["demoMode"] as? Bool == false)
+let demoSnapshot = try LedgerBridgeState.snapshot(ledger: ledger, demoMode: true)
+check(demoSnapshot["demoMode"] as? Bool == true)
 check((snapshot["metadata"] as! [String: Any])["maximumMoney"] as? String == String(maximumMoney))
 let worker = ((snapshot["metadata"] as! [String: Any])["identities"] as! [[String: Any]]).first { $0["raw"] as? String == "worker" }!
 check((worker["titles"] as? [String: String]) == ["calm": "퇴사 자금 적립", "caution": "월급 도둑맞음", "exceeded": "퇴사 불가 확정"])

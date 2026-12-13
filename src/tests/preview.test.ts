@@ -77,3 +77,23 @@ test('native preparation and CI keep workspace, bundle, app-only pods connected'
   assert.doesNotMatch(read('src/ledger/service.web.ts'), /expo-modules-core|service.ios|react-native/);
   assert.doesNotMatch(read('src/ledger/service.ios.ts'), /preview/);
 });
+
+test('example records replace what the screens show and block edits, and the real fake record comes back when off', async () => {
+  const service = new PreviewLedger();
+  const real = await service.getSnapshot();
+  assert.equal(real.demoMode, false);
+  const on = await service.setDemoMode(true);
+  assert.equal(on.ok, true);
+  assert.equal(on.snapshot.demoMode, true);
+  assert.deepEqual(on.snapshot.ledger?.current.approvals, ['4800', '9600', '18000']);
+  assert.equal(on.snapshot.ledger?.settings.identity, 'worker');
+  const blocked = await service.addSpending('1000', on.snapshot.ledger!.current.day);
+  assert.equal(blocked.ok, false);
+  assert.match(blocked.snapshot.error?.message ?? '', /예시 기록을 보는 중/);
+  // A payment that arrives meanwhile goes to the real record.
+  service.receive('2000');
+  assert.deepEqual((await service.getSnapshot()).ledger?.current.approvals, ['4800', '9600', '18000']);
+  const off = await service.setDemoMode(false);
+  assert.equal(off.snapshot.demoMode, false);
+  assert.deepEqual(off.snapshot.ledger?.current.approvals, [...real.ledger!.current.approvals, '2000']);
+});

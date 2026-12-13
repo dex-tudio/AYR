@@ -26,6 +26,9 @@ final class AYRModule: Module {
         AsyncFunction("resetRecords") { () async throws -> [String: Any] in
             try await self.resetRecords()
         }
+        AsyncFunction("setDemoMode") { (on: Bool) async throws -> [String: Any] in
+            try await self.setDemoMode(on)
+        }
         AsyncFunction("removeSpending") { (index: Int, expectedCurrent: String) async throws -> [String: Any] in
             try await self.removeSpending(index, expectedCurrent: expectedCurrent)
         }
@@ -82,7 +85,7 @@ final class AYRModule: Module {
             canReset: rejection == nil && model.canResetRecords,
             activityNotice: model.activityNotice,
             activityEnabled: ActivityAuthorizationInfo().areActivitiesEnabled,
-            resettingRecords: model.resettingRecords
+            resettingRecords: model.resettingRecords, demoMode: model.demoMode
         )
     }
 
@@ -130,6 +133,13 @@ final class AYRModule: Module {
             }
             return ["ok": false, "snapshot": try snapshot(of: model)]
         }
+    }
+
+    @MainActor
+    private func setDemoMode(_ on: Bool) async throws -> [String: Any] {
+        let model = appModel()
+        let ok = await model.setDemoMode(on)
+        return ["ok": ok, "snapshot": try snapshot(of: model)]
     }
 
     /// 손상된 기록에만 허용한다. UI의 명시적 확인 뒤에 호출되고, 원본 보관·재검사·위젯 갱신·Activity 종료는 AppModel이 한다.

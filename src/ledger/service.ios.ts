@@ -34,6 +34,7 @@ export const ledgerService: LedgerService = {
   },
   async saveSettings(request) { return call(module => module.saveSettings(request)); },
   async resetRecords() { return call(module => module.resetRecords()); },
+  async setDemoMode(on) { return call(module => module.setDemoMode(on)); },
 };
 // Only the browser can simulate a received text; on iPhone the real shortcut does it.
 export const simulateTestReception: (() => void) | null = null;

@@ -41,7 +41,7 @@ private struct SpendingProvider: TimelineProvider {
 
     private func entry(at date: Date) -> SpendingEntry {
         do {
-            let ledger = try SpendingStore().read(now: date)
+            let ledger = try SpendingStore().display(now: date)
             guard ledger.onboardingCompleted else {
                 return SpendingEntry(date: date, total: nil, budget: ledger.settings.dailyBudget, nextBudget: ledger.settings.dailyBudget, message: "AYR에서 시작하기")
             }

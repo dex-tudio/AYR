@@ -1,4 +1,4 @@
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Alert, Body, Button, Card, Row } from '../../src/components/ui';
@@ -9,7 +9,7 @@ import { fonts, useTheme } from '../../src/theme';
 export default function Settings() {
   const theme = useTheme();
   const router = useRouter();
-  const { store, snapshot, readError, refreshing } = useLedger();
+  const { store, snapshot, readError, refreshing, failure, mutating } = useLedger();
   useActiveRefresh();
   const ledger = snapshot?.ledger;
   const message = readError ?? snapshot?.error?.message;
@@ -39,6 +39,15 @@ export default function Settings() {
         <Card title="처음부터 다시 볼래요">
           <Body small>오늘 지출과 월 기록은 그대로예요.</Body>
           <Button label="처음 설정 다시 하기" onPress={() => router.push('/onboarding?again=1')} />
+        </Card>
+        <Card title="예시 기록">
+          <View style={[styles.link, { borderBottomColor: theme.line }]}>
+            <Text style={{ color: theme.text, fontSize: 16, flex: 1 }}>예시 기록으로 보기</Text>
+            <Switch accessibilityLabel="예시 기록으로 보기" value={snapshot.demoMode} disabled={mutating}
+              onValueChange={on => void store.setDemoMode(on)} />
+          </View>
+          <Body small>실제 기록은 그대로 두고 화면만 바꿔요.</Body>
+          {failure?.source === 'demo' && <Alert message={failure.message} />}
         </Card>
       </>}
     </ScrollView>

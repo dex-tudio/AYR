@@ -78,6 +78,25 @@ struct SpendingStore {
     }
 
     private var recordURL: URL { directory.appendingPathComponent("ledger.json") }
+    private var demoFlagURL: URL { directory.appendingPathComponent("demo-mode") }
+
+    /// 예시 기록 보기. A flag file next to the ledger, so the app, the widgets and the Live Activity agree on it.
+    var demoMode: Bool { FileManager.default.fileExists(atPath: demoFlagURL.path) }
+
+    func setDemoMode(_ on: Bool) throws {
+        try locked {
+            do {
+                if on { try write(Data(), to: demoFlagURL) }
+                else if demoMode { try FileManager.default.removeItem(at: demoFlagURL) }
+            } catch { throw SpendingStoreError.unwritable }
+        }
+    }
+
+    /// What screens, widgets and the Live Activity show: the fixed example while demo mode is on, otherwise the real ledger.
+    /// Writes (payments from the shortcut, edits) always go through `modify` to the real ledger.
+    func display(now: Date = Date()) throws -> SpendingLedger {
+        demoMode ? .demo(now: now) : try read(now: now)
+    }
 
     private func save(_ ledger: SpendingLedger) throws {
         do {

@@ -19,6 +19,8 @@ export type AppSnapshot = {
   } | null;
   error: { message: string; canReset: boolean } | null;
   activityNotice: string | null; activityEnabled: boolean; resettingRecords: boolean;
+  /** 예시 기록 보기 is on: the ledger is the fixed example, edits are refused, payments still go to the real record. */
+  demoMode: boolean;
   metadata: { maximumMoney: Money; identities: IdentityInfo[]; sources: SourceInfo[] };
 };
 export type Band = 'calm' | 'caution' | 'exceeded';
@@ -52,6 +54,7 @@ export interface LedgerService {
   saveSettings(request: SettingsRequest): Promise<MutationResult>;
   /** Only after an explicit confirmation, and only for a damaged record: the original is kept aside and a new ledger starts. */
   resetRecords(): Promise<MutationResult>;
+  setDemoMode(on: boolean): Promise<MutationResult>;
 }
 
 const digits = /^[0-9]+$/;

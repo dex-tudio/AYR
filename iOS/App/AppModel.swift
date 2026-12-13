@@ -10,10 +10,15 @@ final class AppModel: ObservableObject {
     @Published private(set) var activityNotice: String?
     @Published private(set) var canResetRecords = false
     @Published private(set) var resettingRecords = false
+    /// 예시 기록 보기: the screens show the fixed example; edits are refused so the real ledger cannot change by mistake.
+    @Published private(set) var demoMode = false
+    static let demoBlocked = "예시 기록을 보는 중이라 바꿀 수 없어요. 설정에서 예시 기록을 끄면 돼요."
 
     func reload() {
         do {
-            ledger = try SpendingStore().read()
+            let store = try SpendingStore()
+            demoMode = store.demoMode
+            ledger = try store.display()
             error = nil
             canResetRecords = false
         } catch {
@@ -39,6 +44,11 @@ final class AppModel: ObservableObject {
     }
 
     private func update(_ change: (inout SpendingLedger) throws -> Void) -> Bool {
+        if (try? SpendingStore().demoMode) == true {
+            reload()
+            error = Self.demoBlocked
+            return false
+        }
         do {
             ledger = try SpendingStore().modify(change)
             error = nil
@@ -52,6 +62,18 @@ final class AppModel: ObservableObject {
             canResetRecords = (error as? SpendingStoreError)?.canReset == true
             return false
         }
+    }
+
+    func setDemoMode(_ on: Bool) async -> Bool {
+        do {
+            try SpendingStore().setDemoMode(on)
+        } catch {
+            self.error = error.localizedDescription
+            return false
+        }
+        WidgetCenter.shared.reloadAllTimelines()
+        await refreshActivity()
+        return error == nil
     }
 
     func refreshActivity() async {

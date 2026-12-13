@@ -27,6 +27,7 @@ const fakeInstant = '2026-11-11T03:00:00.000Z';
 const seedTimes = ['2026-11-10T23:12:00.000Z', '2026-11-11T03:40:00.000Z', '2026-11-11T10:05:00.000Z'];
 const ignoredReception = '지원하는 결제 문자가 아니어서 지출에 더하지 않았어요.';
 const testReception = '확인용 문자가 도착했어요. 지출에는 더하지 않았어요.';
+const demoBlocked = '예시 기록을 보는 중이라 바꿀 수 없어요. 설정에서 예시 기록을 끄면 돼요.';
 
 const identities = [
   { raw: 'student', title: '학생', defaultBudget: '20000', titles: { calm: '사실상 재벌 2세', caution: '용돈 탕진 중', exceeded: '가족 연대보증' } },
@@ -131,6 +132,8 @@ export class PreviewLedger implements LedgerService {
   private monthFailed = false;
   private lastAttempt: { date: string; status: string; message: string } | null = null;
   private lastReception: string | null = null;
+  // 예시 기록: while set, the screens read this fixed example instead; payments still land in this ledger (like Swift's display()).
+  private example: PreviewLedger | null = null;
   constructor(scenario: PreviewScenario = 'default') {
     this.scenario = scenario;
     this.corrupted = scenario === 'corrupt' || scenario === 'corruptResetFailureOnce';
@@ -178,6 +181,7 @@ export class PreviewLedger implements LedgerService {
   }
   private get unreadable() { return this.scenario === 'readFailure' || this.corrupted; }
   private build(error: string | null, unreadable = false, canReset = false): AppSnapshot {
+    if (this.example) return { ...this.example.build(error), demoMode: true };
     const total = this.total;
     const budget = this.dailyBudget;
     const band = bandOf(total, budget);
@@ -191,7 +195,7 @@ export class PreviewLedger implements LedgerService {
         phrase: phrases[band], band,
       },
       error: error ? { message: error, canReset } : null,
-      activityNotice: null, activityEnabled: false, resettingRecords: false,
+      activityNotice: null, activityEnabled: false, resettingRecords: false, demoMode: false,
       metadata: {
         maximumMoney,
         identities,
@@ -209,7 +213,19 @@ export class PreviewLedger implements LedgerService {
     return this.saveFailed = true;
   }
 
+  /** Same fixed example as Swift's SpendingLedger.demo: worker, 50,000, today 4,800 / 9,600 / 18,000 at 08:12, 12:40, 19:05. */
+  private static example() {
+    const example = new PreviewLedger();
+    example.approvals = [4800n, 9600n, 18000n]; example.times = [...seedTimes];
+    example.lastAttempt = { date: seedTimes[2], status: 'success', message: '오늘 쓴 돈에 더했어요' }; example.lastReception = seedTimes[2];
+    return example;
+  }
+  async setDemoMode(on: boolean): Promise<MutationResult> {
+    this.example = on ? PreviewLedger.example() : null;
+    return this.done();
+  }
   async getSnapshot(): Promise<AppSnapshot> {
+    if (this.example) return this.build(null);
     this.refresh();
     if (this.corrupted) return this.build(storeMessages.unreadable, true, true);
     // readFailureOnce: the first read fails, a retry succeeds.
@@ -220,6 +236,7 @@ export class PreviewLedger implements LedgerService {
   async refreshActivity(): Promise<AppSnapshot> { return this.getSnapshot(); }
   async getMonth(offset: number): Promise<MonthViewState> {
     if (!validMonthOffset(offset)) throw new RangeError(invalidMonthMessage);
+    if (this.example) return this.example.getMonth(offset);
     this.refresh();
     if (this.corrupted) throw new Error(storeMessages.unreadable);
     // monthReadFailureOnce: the first month read fails while the rest of the ledger reads fine; a retry succeeds.
@@ -232,6 +249,7 @@ export class PreviewLedger implements LedgerService {
     return summarizeMonth({ offset, month, today: this.day, records, budget });
   }
   async addSpending(amount: string, expectedDay: string): Promise<MutationResult> {
+    if (this.example) return this.fail(demoBlocked);
     this.interfere(); this.refresh();
     if (this.corrupted) return this.fail(storeMessages.unreadable, true);
     if (this.scenario === 'readFailure') return this.fail(messages.invalidStoredData);
@@ -245,6 +263,7 @@ export class PreviewLedger implements LedgerService {
     return this.done();
   }
   async removeSpending(index: number, expectedCurrent: string): Promise<MutationResult> {
+    if (this.example) return this.fail(demoBlocked);
     this.interfere(); this.refresh();
     if (this.corrupted) return this.fail(storeMessages.unreadable, true);
     if (this.scenario === 'readFailure') return this.fail(messages.invalidStoredData);
@@ -259,6 +278,7 @@ export class PreviewLedger implements LedgerService {
     return this.done();
   }
   async saveSettings(request: SettingsRequest): Promise<MutationResult> {
+    if (this.example) return this.fail(demoBlocked);
     this.refresh();
     if (this.corrupted) return this.fail(storeMessages.unreadable, true);
     if (this.scenario === 'readFailure') return this.fail(messages.invalidStoredData);

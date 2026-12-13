@@ -157,7 +157,7 @@ test('a late read never overwrites a newer mutation result', async () => {
     removeSpending: (index, expected) => preview.removeSpending(index, expected),
     saveSettings: request => preview.saveSettings(request),
     refreshActivity: () => preview.refreshActivity(),
-    resetRecords: () => preview.resetRecords(), getMonth: offset => preview.getMonth(offset),
+    resetRecords: () => preview.resetRecords(), getMonth: offset => preview.getMonth(offset), setDemoMode: on => preview.setDemoMode(on),
   };
   const store = new LedgerStore(service);
   const stale = await preview.getSnapshot();
@@ -183,7 +183,7 @@ test('reads do not start while a mutation is running', async () => {
     removeSpending: (index, expected) => preview.removeSpending(index, expected),
     saveSettings: request => preview.saveSettings(request),
     refreshActivity: () => preview.refreshActivity(),
-    resetRecords: () => preview.resetRecords(), getMonth: offset => preview.getMonth(offset),
+    resetRecords: () => preview.resetRecords(), getMonth: offset => preview.getMonth(offset), setDemoMode: on => preview.setDemoMode(on),
   };
   const store = new LedgerStore(service);
   await store.reload();
@@ -202,7 +202,7 @@ test('an unknown mutation outcome is reported, re-read, and never retried automa
     removeSpending: (index, expected) => preview.removeSpending(index, expected),
     saveSettings: request => preview.saveSettings(request),
     refreshActivity: () => preview.refreshActivity(),
-    resetRecords: () => preview.resetRecords(), getMonth: offset => preview.getMonth(offset),
+    resetRecords: () => preview.resetRecords(), getMonth: offset => preview.getMonth(offset), setDemoMode: on => preview.setDemoMode(on),
   };
   const store = new LedgerStore(service);
   await store.reload();
@@ -225,7 +225,7 @@ test('a mutation result with a malformed amount is rejected as a whole', async (
     removeSpending: (index, expected) => preview.removeSpending(index, expected),
     saveSettings: request => preview.saveSettings(request),
     refreshActivity: () => preview.refreshActivity(),
-    resetRecords: () => preview.resetRecords(), getMonth: offset => preview.getMonth(offset),
+    resetRecords: () => preview.resetRecords(), getMonth: offset => preview.getMonth(offset), setDemoMode: on => preview.setDemoMode(on),
   };
   const store = new LedgerStore(service);
   await store.reload();
@@ -303,7 +303,7 @@ test('after an unknown outcome the mutation stays busy until the re-read finishe
     removeSpending: (index, expected) => preview.removeSpending(index, expected),
     saveSettings: request => preview.saveSettings(request),
     refreshActivity: () => preview.refreshActivity(),
-    resetRecords: () => preview.resetRecords(), getMonth: offset => preview.getMonth(offset),
+    resetRecords: () => preview.resetRecords(), getMonth: offset => preview.getMonth(offset), setDemoMode: on => preview.setDemoMode(on),
   };
   const store = new LedgerStore(service);
   hold = false;

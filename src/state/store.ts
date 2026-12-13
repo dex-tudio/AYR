@@ -2,7 +2,7 @@ import type { AppSnapshot, LedgerService, MutationResult, SettingsRequest } from
 import { assertSnapshotMoney } from '../ledger/contracts.ts';
 
 // source tells which screen's action failed, so the screen underneath a form does not repeat the form's failure.
-export type Failure = { message: string; canReset: boolean; source: 'add' | 'remove' | 'settings' | 'reset' };
+export type Failure = { message: string; canReset: boolean; source: 'add' | 'remove' | 'settings' | 'reset' | 'demo' };
 export type StoreState = {
   snapshot: AppSnapshot | null;
   /** The last read failed; the previous snapshot, if any, is the last good one. */
@@ -58,6 +58,7 @@ export class LedgerStore {
   removeSpending(index: number, expectedCurrent: string) { return this.mutate('remove', () => this.service.removeSpending(index, expectedCurrent)); }
   saveSettings(request: SettingsRequest) { return this.mutate('settings', () => this.service.saveSettings(request)); }
   resetRecords() { return this.mutate('reset', () => this.service.resetRecords()); }
+  setDemoMode(on: boolean) { return this.mutate('demo', () => this.service.setDemoMode(on)); }
 
   // One mutation at a time: a second press while one is running is ignored, not queued.
   private async mutate(source: Failure['source'], run: () => Promise<MutationResult>): Promise<boolean> {

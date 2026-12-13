@@ -20,7 +20,9 @@ struct ProcessPaymentIntent: LiveActivityIntent {
         var counted = false
         var receptionError: LedgerError?
         var attemptBefore: ReceptionAttempt?
-        let ledger = try SpendingStore().modify { ledger in
+        // 예시 기록을 보는 중이어도 결제는 언제나 실제 장부에 저장한다. 잠금화면은 보이는 장부(예시 또는 실제)를 따른다.
+        let store = try SpendingStore()
+        let ledger = try store.modify { ledger in
             attemptBefore = ledger.lastAttempt
             // 처리 실패도 저장한 뒤 알리므로 앱에서 마지막 호출 결과를 확인할 수 있다.
             do { counted = try ledger.receive(text) }
@@ -28,7 +30,7 @@ struct ProcessPaymentIntent: LiveActivityIntent {
         }
         WidgetCenter.shared.reloadAllTimelines()
         if let receptionError { throw receptionError }
-        let activityNotice = await LiveActivityManager.sync(ledger)
+        let activityNotice = await LiveActivityManager.sync((try? store.display()) ?? ledger)
         let message: String
         if text.contains(PaymentSource.testMarker) {
             message = ReceptionStatus.test.message
