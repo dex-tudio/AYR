@@ -21,6 +21,7 @@ test('palette has the DESIGN.md tokens in light and dark', () => {
   for (const dark of [false, true]) {
     const p = palette(dark) as Record<string, string>;
     for (const key of designKeys) assert.match(p[key] ?? '', /^#[0-9A-F]{6}$/, `${dark ? 'dark' : 'light'} ${key}`);
+    assert.deepEqual(Object.keys(p).sort(), [...designKeys].sort(), 'no token outside DESIGN.md');
   }
   assert.equal(palette(true).bg, '#0B0B0C');
   assert.equal(palette(false).fall, '#1F5BD8');

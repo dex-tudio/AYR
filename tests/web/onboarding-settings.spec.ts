@@ -393,6 +393,7 @@ test('settings can walk the onboarding again without losing records or pausing c
   await page.getByRole('button', { name: '시작하기', exact: true }).click();
   await expect(page.getByTestId('today-total').filter({ visible: true })).toHaveText(total);
   await expect(page.getByTestId('today-change').filter({ visible: true })).toHaveText('▼ 108% · 기준 30,000');
+  await expect(page.getByTestId('rank-title').filter({ visible: true })).toHaveText('부자 코스프레');
 });
 
 test('settings gathers long notes in one screen', async ({ page }) => {
