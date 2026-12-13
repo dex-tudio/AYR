@@ -28,9 +28,11 @@ export default function Onboarding() {
   if (ledger?.onboardingCompleted && !again) return <Redirect href="/" />;
   const request = requestFor(step === 5);
   // Moving on saves first; a failed save keeps the step and the failure, and the same button retries.
+  // While example records are shown nothing can be saved, so the steps are only walked through.
+  const demo = snapshot?.demoMode === true;
   const advance = async () => {
     if (!request || mutating) return;
-    if (!await store.saveSettings(request)) return;
+    if (!demo && !await store.saveSettings(request)) return;
     if (step < 5) setStep(step + 1);
     else if (again) router.replace('/');
   };
@@ -40,6 +42,7 @@ export default function Onboarding() {
     </View>
     <Text style={{ color: theme.muted, fontSize: 12, fontFamily: fonts.number }}>심문 {step}/5</Text>
     {draft && snapshot && metadata && <>
+      {step === 1 && demo && <Body small>예시 기록을 보는 중이라 여기서 고른 건 저장되지 않아요.</Body>}
       {step === 1 && <Card title="내 생활에 맞는 기준">
         <IdentityBudgetFields metadata={metadata} identity={draft.identity} budget={draft.dailyBudget}
           onIdentity={pickIdentity} onBudget={dailyBudget => update({ dailyBudget })} />

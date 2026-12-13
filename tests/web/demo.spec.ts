@@ -32,3 +32,18 @@ test('example records replace the screens, refuse edits and give the real record
   await page.getByRole('tab', { name: '오늘' }).click();
   await expect(page.getByTestId('news-band')).toHaveText('속보 · 직장인 A씨 19:05 18,600원 매도');
 });
+
+test('redoing the setup while showing example records walks every step without saving', async ({ page }) => {
+  await page.goto('/');
+  await openSettings(page);
+  await demoSwitch(page).click();
+  await expect(demoSwitch(page)).toBeChecked();
+  await page.getByRole('button', { name: '처음 설정 다시 하기' }).click();
+  await expect(page.getByText('예시 기록을 보는 중이라 여기서 고른 건 저장되지 않아요.')).toBeVisible();
+  await page.getByRole('button', { name: '다음' }).click();
+  await expect(page.getByRole('heading', { name: '어떻게 결제하나요?', exact: true })).toBeVisible();
+  await expect(page.getByText('저장하지 못했어요')).toHaveCount(0);
+  for (let step = 2; step < 5; step++) await page.getByRole('button', { name: '다음' }).click();
+  await page.getByRole('button', { name: '시작하기' }).click();
+  await expect(page.getByTestId('news-band').filter({ visible: true })).toHaveText('속보 · 직장인 A씨 19:05 18,000원 매도');
+});
