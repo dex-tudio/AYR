@@ -1,65 +1,63 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatMoney } from '../ledger/contracts';
-import type { AppSnapshot, Band } from '../ledger/contracts';
-import { amountLabel, convertAmount, nextUnit, type AmountUnit } from '../fun';
+import type { AppSnapshot } from '../ledger/contracts';
+import { amountLabel, convertAmount, haltLine, nextUnit, rankTitle, spendPercent, tickerTotal, type AmountUnit } from '../fun';
 import { FitAmount } from './FitAmount';
-import { WalletCritter } from './WalletCritter';
-import { fonts, useTheme } from '../theme';
+import { FallChart, NewsBand } from './Ticker';
+import { Row } from './ui';
+import { fonts, useBandColor, useTheme } from '../theme';
 
-// Title is the screen's header element; the chip beside it names the chosen identity and daily budget.
+// The quote board for today: news band, my wallet's price, the falling bars, then what is left before delisting.
 export function TodaySummary({ snapshot, title }: { snapshot: AppSnapshot; title: ReactNode }) {
   const theme = useTheme();
+  const tone = useBandColor();
   const [unit, setUnit] = useState<AmountUnit>('won');
-  const [poked, setPoked] = useState({ band: 'calm' as Band, count: 0 });
   const ledger = snapshot.ledger;
   if (!ledger) return null;
   const { band, current } = ledger;
-  // A new band starts the lines over; reset in state so a later return to the old band does not revive the old count.
-  if (poked.band !== band) setPoked({ band, count: 0 });
-  const pokes = poked.band === band ? poked.count : 0;
   const identity = snapshot.metadata.identities.find(item => item.raw === ledger.settings.identity);
+  const badge = rankTitle(identity?.titles, band);
+  const color = tone(band);
   const total = BigInt(current.total), budget = BigInt(current.budget);
-  const percent = budget === 0n ? 100 : Number(total >= budget ? 100n : (total * 100n) / budget);
-  const { text, caption } = convertAmount(current.total, unit);
-  const ink = theme.moodInk;
+  const shown = unit === 'won' ? { text: tickerTotal(current.total), caption: '' } : convertAmount(current.total, unit);
   return <View style={styles.page}>
-    <View style={styles.row}>
-      {title}
-      <View style={[styles.chip, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-        <Text style={{ color: theme.text, fontSize: 13, fontWeight: '700' }}>{identity?.title} · 기준 {formatMoney(current.budget)}</Text>
+    <NewsBand identity={identity?.title} approvals={current.approvals} times={current.approvalTimes} />
+    <View style={styles.head}>
+      <View style={styles.row}>
+        {title}
+        {badge && <View style={[styles.badge, { borderColor: theme.badge }]}>
+          <Text testID="rank-title" numberOfLines={1} style={[styles.badgeText, { color: theme.badge }]}>{badge}</Text>
+        </View>}
       </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={amountLabel(current.total, unit)} accessibilityHint="누르면 단위가 바뀌어요"
+        onPress={() => setUnit(nextUnit(unit))} style={styles.amount}>
+        <FitAmount text={shown.text} testID="today-total" label={amountLabel(current.total, unit)} max={56} color={color}
+          fontFamily={unit === 'won' ? fonts.number : fonts.display} />
+      </Pressable>
+      <Text testID="today-change" style={[styles.change, { color }]}>
+        {unit === 'won' ? `▼ ${spendPercent(current.total, current.budget)}% · 기준 ${formatMoney(current.budget).slice(0, -1)}` : shown.caption}
+      </Text>
+      <Text maxFontSizeMultiplier={1.3} style={[styles.phrase, { color: theme.text }]}>{ledger.phrase}</Text>
     </View>
-    <View style={[styles.bubble, { backgroundColor: theme.surface, borderColor: theme.line, shadowColor: theme.shadow }]}>
-      <Text maxFontSizeMultiplier={1.3} style={{ color: theme.text, fontSize: 34, lineHeight: 42, fontFamily: fonts.display, fontWeight: '400' }}>{ledger.phrase}</Text>
-      <View style={[styles.tail, { backgroundColor: theme.surface, borderColor: theme.line }]} />
-    </View>
-    <WalletCritter band={band} size={240} onPoke={() => setPoked({ band, count: pokes + 1 })} />
-    <Text style={[styles.hint, { color: ink }]}>지갑이를 찔러 보세요</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel={amountLabel(current.total, unit)} accessibilityHint="누르면 단위가 바뀌어요"
-      onPress={() => setUnit(nextUnit(unit))} style={styles.amount}>
-      <FitAmount text={text} testID="today-total" label={amountLabel(current.total, unit)} max={56} color={ink} fontFamily={fonts.display} />
-    </Pressable>
-    <Text style={[styles.detail, { color: ink }]}>{caption} · 숫자를 누르면 단위가 바뀝니다</Text>
-    <View accessibilityRole="progressbar" accessibilityLabel="기준 대비 오늘 지출" accessibilityValue={{ min: 0, max: 100, now: percent }}
-      style={[styles.gauge, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-      <View style={{ width: `${percent}%`, height: '100%', backgroundColor: theme.text }} />
-    </View>
-    <Text style={[styles.detail, { color: ink, fontWeight: '700' }]}>
-      {total < budget ? `기준까지 ${formatMoney((budget - total).toString())} 남음` : `기준보다 ${formatMoney((total - budget).toString())} 더 씀`}
-    </Text>
-    <Text style={[styles.detail, { color: ink }]}>{current.day.replaceAll('-', '. ')}</Text>
-    {snapshot.error && <Text style={[styles.detail, { color: ink, fontWeight: '700' }]}>마지막으로 불러온 기록이에요.</Text>}
+    <FallChart carried={current.carriedTotal} approvals={current.approvals} times={current.approvalTimes} budget={current.budget} />
+    {total < budget
+      ? <Row label="상장폐지까지" testID="today-left" value={formatMoney((budget - total).toString()).slice(0, -1)} />
+      : <View accessibilityRole="alert" style={[styles.halt, { backgroundColor: theme.halt }]}>
+        <Text testID="today-halt" style={[styles.haltText, { color: theme.onHalt }]}>{haltLine(current.total, current.budget)}</Text>
+      </View>}
+    {snapshot.error && <Text style={{ color: theme.halt, fontSize: 14 }}>마지막으로 불러온 기록이에요.</Text>}
   </View>;
 }
 const styles = StyleSheet.create({
-  page: { gap: 12 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 12 },
-  chip: { borderWidth: 2.5, borderRadius: 999, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', flexShrink: 1 },
-  bubble: { borderWidth: 3, borderRadius: 22, padding: 20, gap: 8, marginBottom: 14, shadowOffset: { width: 4, height: 4 }, shadowOpacity: 1, shadowRadius: 0 },
-  tail: { position: 'absolute', right: 56, bottom: -15, width: 26, height: 26, borderRightWidth: 3, borderBottomWidth: 3, transform: [{ rotate: '45deg' }] },
-  hint: { fontSize: 12, textAlign: 'center' },
-  amount: { minHeight: 44, justifyContent: 'center', marginTop: 8 },
-  gauge: { height: 22, borderWidth: 3, borderRadius: 11, overflow: 'hidden' },
-  detail: { fontSize: 14, lineHeight: 22 },
+  page: { gap: 16 },
+  head: { gap: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 44 },
+  badge: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4, flexShrink: 1 },
+  badgeText: { fontSize: 15, fontFamily: fonts.display, fontWeight: '400' },
+  amount: { minHeight: 44, justifyContent: 'center' },
+  change: { fontSize: 16, fontFamily: fonts.number },
+  phrase: { fontSize: 28, lineHeight: 36, fontFamily: fonts.display, fontWeight: '400', marginTop: 8 },
+  halt: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  haltText: { fontSize: 18, fontFamily: fonts.display, fontWeight: '400' },
 });

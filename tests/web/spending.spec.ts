@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 
 const openSpending = async (page: Page, scenario = 'default') => {
   await page.goto(`/?scenario=${scenario}`);
-  await page.getByRole('link', { name: '오늘의 범행 기록 보기' }).click();
+  await page.getByRole('link', { name: /^오늘 거래 \d+건$/ }).click();
   await expect(page.getByRole('heading', { name: '오늘의 범행 기록' })).toBeVisible();
 };
 const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
@@ -166,7 +166,7 @@ test('first start cannot add spending', async ({ page }) => {
   await page.goto('/?scenario=firstStart');
   // A first start is sent to onboarding, where no spending can be added.
   await expect(page.getByRole('heading', { name: '님 정체가 뭐임?' })).toBeVisible();
-  await expect(page.getByRole('link', { name: '오늘의 범행 기록 보기' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^오늘 거래 \d+건$/ })).toHaveCount(0);
 });
 
 test('more link opens the matching note first', async ({ page }) => {

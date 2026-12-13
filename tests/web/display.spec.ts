@@ -86,7 +86,7 @@ test('an amount changed in the app shows up in the preview and turns to the exce
     await route.fulfill({ response });
   });
   await page.goto('/');
-  await page.getByRole('link', { name: '오늘의 범행 기록 보기' }).click();
+  await page.getByRole('link', { name: /^오늘 거래 \d+건$/ }).click();
   await page.getByRole('button', { name: '자백하기' }).click();
   await page.getByLabel('금액(원)').fill('20000');
   await page.getByRole('button', { name: '자백', exact: true }).click();

@@ -223,7 +223,7 @@ test('a test text is shown as the last call but never added', async ({ page }) =
   expect(await noOverflow(page)).toBe(true);
   await page.getByRole('button', { name: '뒤로' }).click();
   await page.getByRole('tab', { name: '오늘' }).click();
-  await expect(page.getByTestId('today-total')).toHaveText('0원');
+  await expect(page.getByTestId('today-total')).toHaveText('0');
   await expect(shown(page, '확인용 문자가 도착했어요. 지출에는 더하지 않았어요.')).toBeVisible();
 });
 
@@ -259,7 +259,7 @@ test('settings show the values and editing changes identity, budget and monthly 
   await expect(page.getByText('하루 기준 × 그 달 일수', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: '오늘' }).click();
   await expect(page.getByText('취준생 · 기준 30,000원')).toBeVisible();
-  await expect(page.getByTestId('today-total')).toHaveText('32,400원');
+  await expect(page.getByTestId('today-total')).toHaveText('−32,400');
 });
 
 test('editing rejects bad budgets and cancel changes nothing', async ({ page }) => {

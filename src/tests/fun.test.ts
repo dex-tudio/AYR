@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { amountLabel, convertAmount, monthBadge, nextUnit, rankTitle } from '../fun.ts';
+import { amountLabel, clock, convertAmount, haltLine, headline, monthBadge, nextUnit, rankTitle, spendPercent, tickerBars, tickerTotal } from '../fun.ts';
 import { PreviewLedger } from '../ledger/preview.ts';
 import { readFileSync } from 'node:fs';
 import { formatMoney } from '../ledger/contracts.ts';
@@ -68,4 +68,49 @@ test('the preview identities carry the same titles as Core', async () => {
     const { calm, caution, exceeded } = item.titles;
     assert.ok(core.includes(`case .${item.raw}: ["${calm}", "${caution}", "${exceeded}"]`), item.raw);
   }
+});
+
+// 19:05 in Korea. Node rereads TZ when it changes, so the clock tests run as a phone in Korea would.
+process.env.TZ = 'Asia/Seoul';
+const evening = '2026-11-11T10:05:00Z';
+test('clock reads the local hour and minute, and nothing for a missing time', () => {
+  assert.equal(clock(evening), '19:05');
+  assert.equal(clock('2026-11-10T23:02:00Z'), '08:02');
+  assert.equal(clock(null), null);
+  assert.equal(clock('not a time'), null);
+});
+test('the headline names the identity, time and amount of the last payment', () => {
+  assert.equal(headline('직장인', ['5100', '18000'], [null, evening]), '속보 · 직장인 A씨 19:05 18,000원 매도');
+  assert.equal(headline('학생', ['3000'], [null]), '속보 · 학생 A씨 3,000원 매도');
+  assert.equal(headline(undefined, ['3000'], [evening]), '속보 · A씨 19:05 3,000원 매도');
+  assert.equal(headline('직장인', [], []), '오늘 거래 없음');
+});
+test('the ticker total is a fall with no won unit, and zero has no sign', () => {
+  assert.equal(tickerTotal('32400'), '−32,400');
+  assert.equal(tickerTotal('0'), '0');
+  assert.equal(tickerTotal('25200470046051300'), '−25,200,470,046,051,300');
+});
+test('spendPercent floors and keeps going past the budget', () => {
+  assert.equal(spendPercent('32400', '50000'), 64);
+  assert.equal(spendPercent('0', '50000'), 0);
+  assert.equal(spendPercent('75000', '50000'), 150);
+  assert.equal(spendPercent('25200470046051300', '1'), 2520047004605130000);
+});
+test('haltLine says how far past the budget, or that it was reached', () => {
+  assert.equal(haltLine('62000', '50000'), '거래정지 · 기준보다 12,000 더 씀');
+  assert.equal(haltLine('50000', '50000'), '거래정지 · 기준 도달');
+});
+test('tickerBars stack the day, mark the budget, and keep the latest twelve', () => {
+  const chart = tickerBars('0', ['10000', '15000'], [evening, null], '50000');
+  assert.deepEqual(chart.bars.map(bar => [bar.depth, bar.time]), [[0.2, '19:05'], [0.5, null]]);
+  assert.equal(chart.budgetLine, 1);
+  assert.equal(chart.hidden, 0);
+  const over = tickerBars('20000', ['40000', '40000'], [null, null], '50000');
+  assert.deepEqual(over.bars.map(bar => bar.depth), [0.6, 1]);
+  assert.equal(over.budgetLine, 0.5);
+  const many = tickerBars('0', Array.from({ length: 15 }, (_, i) => String(i + 1)), Array(15).fill(null), '100');
+  assert.equal(many.bars.length, 12);
+  assert.equal(many.hidden, 3);
+  assert.equal(many.bars[0].amount, '4');
+  assert.equal(tickerBars('0', [], [], '50000').bars.length, 0);
 });

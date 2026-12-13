@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { formatMoney } from '../ledger/contracts';
 import type { AppSnapshot } from '../ledger/contracts';
 import { fonts, useTheme } from '../theme';
-import { CritterFace } from './CritterFace';
 import { FitAmount } from './FitAmount';
 import { Body, Card } from './ui';
 
@@ -54,7 +53,6 @@ function ActivityCard({ testID, amountID, total, message, band, base }: {
   const ink = band ? theme.moodInk : theme.text;
   return <Mock testID={testID} label={`Live Activity 미리보기. 오늘 쓴 돈 ${total}. ${message}${base ? `. 하루 기준 ${base}` : ''}`}
     style={[styles.activity, { backgroundColor: band ? theme[moodKey[band]] : theme.bg, borderColor: theme.line }]}>
-    {band && <CritterFace band={band} size={40} />}
     <View style={styles.activityText}>
       <Text style={{ color: ink, fontSize: 12, fontWeight: '700' }}>AYR / 오늘 쓴 돈</Text>
       <Text style={[displayText, { color: ink, fontSize: 22 }]}>{message}</Text>

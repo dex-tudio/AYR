@@ -3,7 +3,6 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { formatMoney } from '../ledger/contracts';
 import type { MonthDayState, MonthViewState } from '../ledger/contracts';
 import { useBandColor, useTheme } from '../theme';
-import { CritterFace } from './CritterFace';
 
 const statusText = { noRecord: '기록 없음', future: '아직 오지 않은 날' } as const;
 
@@ -35,7 +34,6 @@ export function MonthlyCalendar({ month }: { month: MonthViewState }) {
         style={[styles.cell, styles.day, { backgroundColor: tint, borderColor: day.status === 'recorded' ? 'transparent' : theme.line },
           day.status === 'future' && { borderColor: `${theme.fall}66`, borderWidth: 2, borderStyle: 'dashed' }]}>
         <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>{day.day}</Text>
-        {day.band && <CritterFace band={day.band} size={20} />}
         {day.total !== null
           ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3} style={{ color: theme.text, fontSize: amountSize(amount) }}>{amount}</Text>
           : <Text style={{ color: theme.muted, fontSize: 12 }}>—</Text>}
