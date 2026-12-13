@@ -260,7 +260,9 @@ final class LedgerPolicyTests: XCTestCase {
         ledger.completeOnboarding(now: now, calendar: calendar)
         XCTAssertTrue(try ledger.receive(message(100), now: now, calendar: calendar))
         XCTAssertEqual(ledger.lastAttempt, ReceptionAttempt(date: now, status: .success))
-        XCTAssertFalse(try ledger.receive("지원하지 않는 가짜 내용", now: later, calendar: calendar))
+        XCTAssertFalse(try ledger.receive("금액 없는 일반 문자", now: later, calendar: calendar))
+        XCTAssertEqual(ledger.lastAttempt, ReceptionAttempt(date: now, status: .success)) // 결제와 무관한 글은 남기지 않음
+        XCTAssertFalse(try ledger.receive("지원하지 않는 가짜 내용 100원", now: later, calendar: calendar))
         XCTAssertEqual(ledger.lastAttempt, ReceptionAttempt(date: later, status: .ignored))
         XCTAssertEqual(ledger.lastReception, now)
         XCTAssertEqual(ledger.current.total, 100)

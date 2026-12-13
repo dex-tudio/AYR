@@ -62,9 +62,12 @@ public struct AppSettings: Codable, Equatable, Sendable {
 
     /// 선택한 수단 중 지원되는 것만 해석에 쓴다. 테스트 표식이 있으면 합산하지 않는 `.test`.
     public func parse(_ text: String) -> PaymentEvent? {
-        if text.contains(PaymentSource.testMarker) { return .test }
+        text.contains(PaymentSource.testMarker) ? .test : match(text)?.event
+    }
+
+    func match(_ text: String) -> (source: PaymentSource, event: PaymentEvent)? {
         for source in PaymentSource.allCases where sources.contains(source) && source.isSupported {
-            if let event = source.parse(text) { return event }
+            if let event = source.parse(text) { return (source, event) }
         }
         return nil
     }
@@ -75,6 +78,14 @@ public enum PaymentEvent: Equatable, Sendable {
     case cancellation(Int)
     /// 자동화 수신 테스트. 합산하지 않는다.
     case test
+
+    var signedAmount: Int {
+        switch self {
+        case .approval(let amount): amount
+        case .cancellation(let amount): -amount
+        case .test: 0
+        }
+    }
 }
 
 /// 결제 수단 + 수신 경로. 수단마다 경로를 하나로 정해 같은 결제를 두 번 합산하지 않는다.
@@ -83,7 +94,15 @@ public enum PaymentSource: String, CaseIterable, Codable, Sendable {
     case shinhanCreditSMS
     case hyundaiCreditSMS
     case hanaCreditSMS
+    case kbCreditSMS
+    case wooriCardSMS
+    case nhCardSMS
+    case samsungCardSMS
+    case lotteCardSMS
     case tossNotification
+    case kakaoBankNotification
+    case kakaoPayNotification
+    case naverPayNotification
 
     public static let testMarker = "AYR테스트"
 
@@ -93,12 +112,38 @@ public enum PaymentSource: String, CaseIterable, Codable, Sendable {
         case .shinhanCreditSMS: "신한카드 신용 · 문자"
         case .hyundaiCreditSMS: "현대카드 신용 · 문자"
         case .hanaCreditSMS: "하나카드 신용 · 문자"
+        case .kbCreditSMS: "KB국민카드 신용 · 문자"
+        case .wooriCardSMS: "우리카드 · 문자"
+        case .nhCardSMS: "NH농협카드 · 문자"
+        case .samsungCardSMS: "삼성카드 · 문자"
+        case .lotteCardSMS: "롯데카드 · 문자"
         case .tossNotification: "토스뱅크 체크카드·토스페이 · 토스 알림"
+        case .kakaoBankNotification: "카카오뱅크 체크카드 · 앱 알림"
+        case .kakaoPayNotification: "카카오페이 · 앱 알림"
+        case .naverPayNotification: "네이버페이 · 앱 알림"
         }
     }
 
-    /// 실제 형식을 확인한 수단만 선택할 수 있다(실기기 또는 공개 실문자·공식 예시).
-    public var isSupported: Bool { self != .tossNotification }
+    /// 알림을 보내는 앱 이름에 들어가는 말. 문자 수단은 빈 배열.
+    var appNames: [String] {
+        switch self {
+        case .tossNotification: ["토스"]
+        case .kakaoBankNotification: ["카카오뱅크"]
+        case .kakaoPayNotification: ["카카오페이"]
+        case .naverPayNotification: ["네이버", "NAVER", "Npay"]
+        default: []
+        }
+    }
+
+    /// 다른 카드를 연결해 쓰는 앱. 같은 결제가 카드 알림으로도 올 수 있다.
+    var isWallet: Bool { self == .tossNotification || self == .kakaoPayNotification || self == .naverPayNotification }
+
+    /// 앱 알림 자동화는 iOS 27부터 있다.
+    public var isSupported: Bool {
+        if appNames.isEmpty { return true }
+        if #available(iOS 27, *) { return true }
+        return false
+    }
 
     /// 자동화 트리거에 거는 '포함' 필터 문구. 없으면 nil.
     public var filterKeyword: String? {
@@ -107,7 +152,12 @@ public enum PaymentSource: String, CaseIterable, Codable, Sendable {
         case .shinhanCreditSMS: "신한카드"
         case .hyundaiCreditSMS: "현대"
         case .hanaCreditSMS: "하나("
-        case .tossNotification: nil
+        case .kbCreditSMS: "KB국민카드"
+        case .wooriCardSMS: "우리("
+        case .nhCardSMS: "NH카드"
+        case .samsungCardSMS: "삼성"
+        case .lotteCardSMS: "롯데"
+        case .tossNotification, .kakaoBankNotification, .kakaoPayNotification, .naverPayNotification: nil
         }
     }
 
@@ -118,23 +168,64 @@ public enum PaymentSource: String, CaseIterable, Codable, Sendable {
         case .shinhanCreditSMS: "신한카드 카드사용알림을 문자로 받도록 설정해주세요. 앱 알림으로 받으면 알림이 실패한 결제만 문자로 와서 일부가 빠져요. 승인과 매출취소를 반영해요."
         case .hyundaiCreditSMS: "현대카드 결제 알림을 문자로 받도록 설정해주세요. 국내 승인만 반영하고 취소·해외 결제는 반영하지 않아요."
         case .hanaCreditSMS: "하나카드 이용알림을 카카오톡이 아닌 문자로 받도록 설정해주세요. 일시불 승인과 취소만 반영해요."
-        case .tossNotification: "준비 중"
+        case .kbCreditSMS: "KB국민카드 카드사용알림을 문자로 받도록 설정해주세요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요."
+        case .wooriCardSMS: "우리카드 이용알림을 문자로 받도록 설정해주세요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요."
+        case .nhCardSMS: "NH농협카드 이용알림을 문자로 받도록 설정해주세요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요."
+        case .samsungCardSMS: "삼성카드 이용알림을 카카오톡이 아닌 문자로 받도록 설정해주세요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요."
+        case .lotteCardSMS: "롯데카드 이용알림을 문자로 받도록 설정해주세요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요."
+        case .tossNotification: "토스 앱의 결제 알림을 켜주세요. 송금과 충전은 더하지 않아요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요."
+        case .kakaoBankNotification: "카카오뱅크 앱의 카드 결제 알림을 켜주세요. 받은 단축어를 편집해 토스가 있는 두 조건에 카카오뱅크 앱을 더해야 해요. 이체와 출금은 더하지 않아요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요."
+        case .kakaoPayNotification: "카카오페이 앱의 결제 알림을 켜주세요. 카카오톡으로 오는 알림은 더하지 못해요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요."
+        case .naverPayNotification: "네이버 앱의 결제 알림을 켜주세요. 네이버페이 앱으로 알림을 받으면 받은 단축어의 토스가 있는 두 조건에 그 앱을 더해야 해요. 아직 실제 결제로 확인하지 못했어요. 첫 결제 뒤 금액을 확인해주세요."
         }
     }
 
-    /// 자기 자신에게 보내 자동화를 시험하는 문구. 트리거 필터를 통과하고 합산되지 않는다.
+    /// 자기 자신에게 보내 자동화를 시험하는 문구. 공유 단축어(`[Web발신]`)와 직접 만든 자동화의 필터를 모두 통과하고 합산되지 않는다.
     public var testMessage: String {
-        [filterKeyword, Self.testMarker].compactMap { $0 }.joined(separator: " ")
+        filterKeyword.map { "[Web발신] \($0) \(Self.testMarker)" } ?? Self.testMarker
     }
 
     public func parse(_ text: String) -> PaymentEvent? {
-        switch self {
-        case .kbCheckSMS: parseKBMessage(text)
-        case .shinhanCreditSMS: parseShinhanMessage(text)
-        case .hyundaiCreditSMS: parseHyundaiMessage(text)
-        case .hanaCreditSMS: parseHanaMessage(text)
-        case .tossNotification: nil
+        let message = ReceivedMessage(text)
+        guard appNames.isEmpty else {
+            guard let app = message.app, appNames.contains(where: app.contains) else { return nil }
+            return parseAppNotification(message.title + "\n" + message.body, cardOnly: self == .kakaoBankNotification)
         }
+        let body = message.body
+        return switch self {
+        case .kbCheckSMS: parseKBMessage(body)
+        case .shinhanCreditSMS: parseShinhanMessage(body)
+        case .hyundaiCreditSMS: parseHyundaiMessage(body)
+        case .hanaCreditSMS: parseHanaMessage(body)
+        case .kbCreditSMS: parseCardMessage(body, head: #/^KB국민카드 ?\(?[0-9*]{4}\)?/#)
+        case .wooriCardSMS: parseCardMessage(body, head: #/^우리\([0-9*]{4}\) ?(?:체크카드)?(?:승인|취소)/#)
+        case .nhCardSMS: parseCardMessage(body, head: #/^NH카드 ?\(?[0-9*]{4}\)? ?(?:승인|취소)/#)
+        case .samsungCardSMS: parseCardMessage(body, head: #/^\[?삼성(?:가족)?(?:카드)?\]? ?(?:[0-9*]{4} ?(?:승인|취소)|(?:승인|취소) ?[0-9*]{4})/#)
+        // 2026년 형식은 가맹점이 맨 앞이라 시작 위치를 묻지 않는다.
+        case .lotteCardSMS: parseCardMessage(body, head: #/(?:^롯데 ?[0-9*]{4} ?(?:승인|취소)|원 ?(?:승인|취소).*롯데[0-9*]{4})/#)
+        case .tossNotification, .kakaoBankNotification, .kakaoPayNotification, .naverPayNotification: nil
+        }
+    }
+}
+
+/// 단축어가 넘기는 글. 공유 단축어는 `본문 AYR알림 앱 이름 AYR알림 제목`을, 직접 만든 자동화는 본문만 넘긴다.
+struct ReceivedMessage {
+    let body: String
+    let app: String?
+    let title: String
+
+    init(_ text: String) {
+        let parts = text.components(separatedBy: "AYR알림").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard parts.count == 3 else {
+            (body, app, title) = (text, nil, "")
+            return
+        }
+        (body, app, title) = (parts[0], parts[1], parts[2])
+    }
+
+    /// 직접 만든 자동화와 공유 단축어로 같은 문자가 함께 와도 같은 글로 본다. 문자의 제목(보낸 번호)은 빼고 비교한다.
+    func fingerprint(from source: PaymentSource) -> String {
+        messageFingerprint((source.appNames.isEmpty ? "" : title) + body.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 }
 
@@ -255,6 +346,37 @@ public func parseHanaMessage(_ text: String) -> PaymentEvent? {
     guard let match = flat.firstMatch(of: #/^하나\([0-9*]{4}\) \S+ 일시불(취소)? ([0-9,]+)원/#),
           let amount = wonAmount("\(match.2)원") else { return nil }
     return match.1 != nil || flat.contains("승인취소") ? .cancellation(amount) : .approval(amount)
+}
+
+/// 공개 예시로만 형식을 아는 카드 문자의 공통 해석(2018~2026 예시, 실기기 미확인).
+/// 머리·일시가 맞고 누적·잔액을 뺀 원화 금액이 하나뿐일 때만 해석하고, 애매하면 nil.
+func parseCardMessage(_ text: String, head: some RegexComponent) -> PaymentEvent? {
+    let flat = flattened(text)
+    guard flat.contains(head), flat.contains(#/[0-9]{2}\/[0-9]{2} [0-9]{2}:[0-9]{2}/#),
+          !flat.contains(#/광고|거절|실패|예정|대금|청구|해외|카드론|카드대출|현금서비스/#),
+          let amount = onlyAmount(in: flat.replacing(#/(?:누적|잔액|잔여|한도)[^0-9]{0,6}[0-9,]+ ?원/#, with: " "), #/([0-9][0-9,]*) ?원/#)
+    else { return nil }
+    return flat.contains("취소") ? .cancellation(amount) : .approval(amount)
+}
+
+/// 앱 결제 알림의 공통 해석. 토스·카카오뱅크는 공개된 실제 알림, 카카오페이·네이버페이는 문구 미확인.
+/// 금액이 `결제`와 붙어 있을 때만 읽으므로 송금·충전·잔액·적립 금액은 해석하지 않는다.
+/// `12,300원 결제` / `카드 결제 1,200원` / `예시상점에서 5,000원을 결제했어요`
+func parseAppNotification(_ text: String, cardOnly: Bool) -> PaymentEvent? {
+    let flat = flattened(text.precomposedStringWithCanonicalMapping)
+    guard !flat.contains(#/광고|이벤트|쿠폰|거절|실패|예정|요청|대금|청구|충전(?!소)/#) else { return nil }
+    let amount = cardOnly
+        ? onlyAmount(in: flat, #/카드 ?결제 ?(?:취소)? ?([0-9][0-9,]*) ?원/#)
+        : onlyAmount(in: flat, #/([0-9][0-9,]*) ?원(?:을|이)? ?결제(?! ?(?:시 |하면|하고|할 ))/#)
+            ?? onlyAmount(in: flat, #/결제 ?(?:금액|완료|취소)? ?:? ?([0-9][0-9,]*) ?원(?! ?(?:이상|할인|적립))/#)
+    guard let amount else { return nil }
+    return flat.contains(#/취소|환불/#) ? .cancellation(amount) : .approval(amount)
+}
+
+/// 서로 다른 금액이 잡히면 어느 것이 결제액인지 알 수 없으므로 nil.
+private func onlyAmount(in text: String, _ pattern: some RegexComponent<(Substring, Substring)>) -> Int? {
+    let amounts = Set(text.matches(of: pattern).map { String($0.output.1) })
+    return amounts.count == 1 ? wonAmount(amounts.first! + "원") : nil
 }
 
 /// `5,100원`처럼 금액만 있는 줄. 0원 이하는 nil.

@@ -97,8 +97,7 @@ check(rejection(["dailyBudget": 20_000]) == .amount)
 check(rejection(["monthlyBudget": 1_500_000]) == .amount)
 check(rejection(["identity": "nobody"]) == .settings && rejection(["identity": 3]) == .settings)
 check(rejection(["sources": []]) == .settings) // 빈 선택
-check(rejection(["sources": ["tossNotification"]]) == .settings) // 준비 중 수단
-check(rejection(["sources": ["kbCheckSMS", "tossNotification"]]) == .settings)
+check(accepted(["sources": ["kbCheckSMS", "tossNotification"]])?.settings.sources == [.kbCheckSMS, .tossNotification])
 check(rejection(["sources": ["nope"]]) == .settings && rejection(["sources": "kbCheckSMS"]) == .settings)
 check(rejection(["sources": ["kbCheckSMS", 3]]) == .settings && rejection(["sources": [NSNull()]]) == .settings)
 // 브릿지가 원소를 Optional로 감싸 넘겨도 문자열이면 받아들인다

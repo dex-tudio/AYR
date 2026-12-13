@@ -53,7 +53,7 @@ export default function Onboarding() {
           <SourcePicker metadata={metadata} selected={draft.sources} onChange={sources => update({ sources })} />
           {draft.sources.length === 0 && <Text style={{ color: theme.exceeded, fontSize: 14 }}>연결할 결제 수단을 하나 골라주세요.</Text>}
         </Card>
-        <Text style={{ color: room.dim, fontSize: 14, lineHeight: 22 }}>결제 수단마다 자동화를 하나씩만 만들어주세요.</Text>
+        <Text style={{ color: room.dim, fontSize: 14, lineHeight: 22 }}>쓰는 수단만 켜주세요. 나중에 설정에서 바꿀 수 있어요.</Text>
       </>}
       {step === 3 && <DisplayGuide snapshot={snapshot} />}
       {step === 4 && <AutomationGuide snapshot={snapshot} />}

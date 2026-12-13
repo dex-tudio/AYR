@@ -208,7 +208,7 @@ do {
             _ = try $0.receive(approval)
         }
         let previous = try diagnostic.read()
-        try diagnostic.modify { _ = try $0.receive("해석할 수 없는 가짜 원문") }
+        try diagnostic.modify { _ = try $0.receive("해석할 수 없는 가짜 원문 100원") }
         let ignored = try diagnostic.read()
         try check(ignored.current.total == 100 && ignored.lastReception == previous.lastReception, "ignored call keeps last good values")
         try check(ignored.lastAttempt?.status == .ignored, "ignored call is observable")

@@ -16,9 +16,9 @@ let noSources = AppSettings(identity: .student)!
 precondition(noSources.smsAutomationSources.isEmpty)
 print("PASS no automation guide for empty selection")
 
-let unsupported = AppSettings(identity: .student, sources: [.tossNotification])!
-precondition(unsupported.smsAutomationSources.isEmpty)
-print("PASS unsupported sources excluded from SMS guides")
+let alertOnly = AppSettings(identity: .student, sources: [.tossNotification])!
+precondition(alertOnly.smsAutomationSources.isEmpty)
+print("PASS app alert sources excluded from SMS guides")
 
 let selected = AppSettings(identity: .student, sources: [.kbCheckSMS, .tossNotification])!
 precondition(selected.smsAutomationSources == [.kbCheckSMS])

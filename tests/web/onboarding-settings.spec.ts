@@ -22,7 +22,7 @@ const openSettings = async (page: Page, scenario = 'default') => {
   await expect(page.getByRole('heading', { name: '설정', exact: true })).toBeVisible();
 };
 
-for (const [path, text] of [['/connection', 'KB국민체크'], ['/connection-check', 'KB국민체크 AYR테스트']]) {
+for (const [path, text] of [['/connection', 'KB국민체크'], ['/connection-check', '[Web발신] KB국민체크 AYR테스트']]) {
   test(`dark connection text stays readable on its card: ${path}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(path);
@@ -143,15 +143,15 @@ test('the dark stamp stays readable and never covers the name or the budget line
   }
 });
 
-test('only the supported source can be chosen and an empty choice blocks the step', async ({ page }) => {
+test('an app alert source can be chosen and an empty choice blocks the step', async ({ page }) => {
   await page.goto('/?scenario=firstStart');
   await next(page).click();
   await expect(kb(page)).toBeChecked();
   await expect(page.getByText('☑', { exact: false })).toHaveCount(0);
   const toss = page.getByRole('switch', { name: /토스뱅크/ });
-  await expect(toss).toBeDisabled();
-  await expect(page.getByText('준비 중', { exact: true })).toBeVisible();
-  await toss.click({ force: true });
+  await toss.click();
+  await expect(toss).toBeChecked();
+  await toss.click();
   await expect(toss).not.toBeChecked();
   await kb(page).click();
   await expect(next(page)).toBeDisabled();
@@ -176,6 +176,8 @@ test('the automation guide copies the connection phrase and tells when copying f
   for (let index = 0; index < 3; index += 1) await next(page).click();
   await step(page, titles[3]);
   await expect(page.getByText('KB국민체크', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '단축어 받기' })).toBeVisible();
+  await expect(page.getByText(/스위치 3개를 모두 켜세요/)).toBeVisible();
   await expect(page.getByText('iPhone에서 단축어 앱이 열려요')).toBeVisible();
   await page.getByRole('button', { name: 'KB국민 체크카드 · 문자 연결 문구 복사' }).click();
   await expect(page.getByText('복사했어요.')).toBeVisible();
@@ -211,10 +213,10 @@ test('a clipboard failure is reported instead of shown as copied', async ({ page
 test('a test text is shown as the last call but never added', async ({ page }) => {
   await stubClipboard(page, true);
   await page.goto('/connection-check?scenario=empty');
-  await expect(page.getByText('KB국민체크 AYR테스트', { exact: true })).toBeVisible();
+  await expect(page.getByText('[Web발신] KB국민체크 AYR테스트', { exact: true })).toBeVisible();
   await expect(shown(page, '아직 도착한 결제 문자가 없어요')).toBeVisible();
   await page.getByRole('button', { name: 'KB국민 체크카드 · 문자 확인용 문구 복사' }).click();
-  expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('KB국민체크 AYR테스트');
+  expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('[Web발신] KB국민체크 AYR테스트');
   await page.getByRole('button', { name: '미리보기: 확인용 문자 도착 시뮬레이션' }).click();
   await expect(shown(page, '확인용 문자가 도착했어요. 지출에는 더하지 않았어요.')).toBeVisible();
   await expect(page.getByText('미리보기 시뮬레이션이에요. 실제 문자 자동화 결과가 아니에요.')).toBeVisible();
@@ -349,6 +351,8 @@ test('a saved list that holds an unsupported source can still be edited and save
   await page.getByRole('button', { name: '내 기준 바꾸기' }).click();
   await expect(kb(page)).toBeChecked();
   await expect(page.getByRole('switch', { name: /토스뱅크/ })).not.toBeChecked();
+  await expect(page.getByRole('switch', { name: /토스뱅크/ })).toBeDisabled();
+  await expect(page.getByText('iOS 27부터', { exact: true }).first()).toBeVisible();
   const save = page.getByRole('button', { name: '저장', exact: true });
   await expect(save).toBeEnabled();
   await page.getByRole('radio', { name: '학생' }).click();

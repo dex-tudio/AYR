@@ -183,8 +183,7 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
     @discardableResult
     public mutating func receive(_ text: String, now: Date = Date(), calendar: Calendar = spendingCalendar()) throws -> Bool {
         refresh(now: now, calendar: calendar)
-        let event = settings.parse(text)
-        if event == .test {
+        if text.contains(PaymentSource.testMarker) {
             lastReception = now
             lastAttempt = ReceptionAttempt(date: now, status: .test)
             return false
@@ -193,13 +192,13 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
             lastAttempt = ReceptionAttempt(date: now, status: .notConfigured)
             throw LedgerError.notConfigured
         }
-        guard let event else {
-            lastAttempt = ReceptionAttempt(date: now, status: .ignored)
+        guard let (source, event) = settings.match(text) else {
+            // 단축어는 결제가 아닌 문자·알림도 넘긴다. 금액이 있는 글만 마지막 상태로 남긴다.
+            if text.contains(#/[0-9] ?원/#) { lastAttempt = ReceptionAttempt(date: now, status: .ignored) }
             return false
         }
-        let fingerprint = messageFingerprint(text)
-        if let recent = recentMessage, recent.fingerprint == fingerprint,
-           (0..<60).contains(now.timeIntervalSince(recent.date)) {
+        let fingerprint = ReceivedMessage(text).fingerprint(from: source)
+        if let recent = recentMessage, recent.isRepeated(fingerprint: fingerprint, source: source, event: event, now: now) {
             lastAttempt = ReceptionAttempt(date: now, status: .duplicate)
             return false
         }
@@ -211,7 +210,7 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
         lastAttempt = ReceptionAttempt(date: now, status: changed ? .success : .ignored)
         if changed {
             lastReception = now
-            recentMessage = RecentMessage(fingerprint: fingerprint, date: now)
+            recentMessage = RecentMessage(fingerprint: fingerprint, date: now, source: source.rawValue, amount: event.signedAmount)
             recordCurrentDay()
         }
         return changed
@@ -320,6 +319,18 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
 struct RecentMessage: Codable, Equatable, Sendable {
     let fingerprint: String
     let date: Date
+    /// 이전 버전이 저장한 값에는 없다. 새 버전이 추가한 수단을 이전 버전이 읽어도 깨지지 않게 문자열로 둔다.
+    var source: String?
+    var amount: Int?
+
+    /// 같은 글이 1분 안에 다시 왔거나, 간편결제 앱 알림과 연결된 카드의 알림이 2분 안에 같은 금액으로 왔다.
+    // ponytail: 바로 앞 결제 1건만 비교. 두 결제의 알림이 섞여 오면 놓치므로 문제가 되면 최근 목록으로 넓힌다.
+    func isRepeated(fingerprint: String, source: PaymentSource, event: PaymentEvent, now: Date) -> Bool {
+        let elapsed = now.timeIntervalSince(date)
+        if self.fingerprint == fingerprint, (0..<60).contains(elapsed) { return true }
+        guard let previous = self.source.flatMap(PaymentSource.init), previous != source else { return false }
+        return (previous.isWallet || source.isWallet) && amount == event.signedAmount && (0..<120).contains(elapsed)
+    }
 }
 
 /// 원문 대신 저장하는 문자 지문. 같은 본문이면 같은 값.
