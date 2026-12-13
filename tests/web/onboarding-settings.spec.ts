@@ -42,8 +42,9 @@ for (const [path, text] of [['/connection', 'KB국민체크'], ['/connection-che
       const ink = luminance(color), surface = luminance(background);
       return { color, background, contrast: (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05) };
     });
-    expect(colors.background).toBe('rgb(35, 32, 46)');
-    expect(colors.color).toBe('rgb(244, 242, 250)');
+    // Sections have no fill of their own (DESIGN.md), so the text sits on the dark page background.
+    expect(colors.background).toBe('rgb(11, 11, 12)');
+    expect(colors.color).toBe('rgb(242, 242, 242)');
     expect(colors.contrast).toBeGreaterThanOrEqual(4.5);
   });
 }
@@ -258,7 +259,9 @@ test('settings show the values and editing changes identity, budget and monthly 
   await expect(page.getByText('30,000원', { exact: true })).toBeVisible();
   await expect(page.getByText('하루 기준 × 그 달 일수', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: '오늘' }).click();
-  await expect(page.getByText('취준생 · 기준 30,000원')).toBeVisible();
+  // 32,400 against the new 30,000 budget: past it, so the job seeker's over-budget title.
+  await expect(page.getByTestId('today-change')).toHaveText('▼ 108% · 기준 30,000');
+  await expect(page.getByTestId('rank-title')).toHaveText('부자 코스프레');
   await expect(page.getByTestId('today-total')).toHaveText('−32,400');
 });
 
@@ -389,7 +392,7 @@ test('settings can walk the onboarding again without losing records or pausing c
   }
   await page.getByRole('button', { name: '시작하기', exact: true }).click();
   await expect(page.getByTestId('today-total').filter({ visible: true })).toHaveText(total);
-  await expect(shown(page, '취준생 · 기준 30,000원')).toBeVisible();
+  await expect(page.getByTestId('today-change').filter({ visible: true })).toHaveText('▼ 108% · 기준 30,000');
 });
 
 test('settings gathers long notes in one screen', async ({ page }) => {
