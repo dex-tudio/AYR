@@ -1,7 +1,7 @@
 import { Platform, useColorScheme } from 'react-native';
 import { bandColor, palette } from './themePalette.ts';
 
-export { bandColor, moodBackground, palette } from './themePalette.ts';
+export { bandColor, palette } from './themePalette.ts';
 // DESIGN.md fonts: Do Hyeon for titles, Share Tech Mono for numbers. iOS bundles both; web loads them in app/_layout.tsx.
 export const fonts = {
   display: Platform.select({ ios: 'DoHyeon-Regular', default: '"Do Hyeon", "Apple SD Gothic Neo", sans-serif' })!,
