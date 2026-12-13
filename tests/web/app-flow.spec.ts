@@ -15,7 +15,7 @@ test('first install completes onboarding, edits today and settings, then reaches
   await expect(page.getByTestId('spending-total')).toHaveText('33,400원');
   await page.getByRole('button', { name: '뒤로' }).click();
   await page.getByRole('tab', { name: '월별' }).click();
-  await expect(page.getByTestId('month-total')).toHaveText('33,400원');
+  await expect(page.getByTestId('month-total')).toHaveText('−33,400');
   await page.getByRole('tab', { name: '오늘' }).click();
   await page.getByRole('link', { name: /^오늘 거래 \d+건$/ }).click();
   await page.getByRole('button', { name: '4번째 지출 1,000원 없던 일로' }).click();
@@ -50,6 +50,6 @@ test('recovery failure can retry through onboarding into a fresh empty today and
   await page.getByRole('button', { name: '시작하기', exact: true }).click();
   await expect(page.getByTestId('today-total')).toHaveText('0');
   await page.getByRole('tab', { name: '월별' }).click();
-  await expect(page.getByTestId('month-total')).toHaveText('0원');
+  await expect(page.getByTestId('month-total')).toHaveText('0');
   await expect(page.getByTestId('day-2026-11-10')).toHaveAttribute('aria-label', '2026년 11월 10일, 기록 없음');
 });

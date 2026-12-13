@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { formatMoney } from '../ledger/contracts';
 import type { MonthDayState, MonthViewState } from '../ledger/contracts';
-import { useBandColor, useTheme } from '../theme';
+import { fonts, useBandColor, useTheme } from '../theme';
 
 const statusText = { noRecord: '기록 없음', future: '아직 오지 않은 날' } as const;
 
@@ -29,14 +29,13 @@ export function MonthlyCalendar({ month }: { month: MonthViewState }) {
     {Array.from({ length: month.leadingBlanks }, (_, index) => <View key={`b${index}`} style={styles.cell} />)}
     {month.days.map(day => {
       const amount = day.total === null ? '' : formatMoney(day.total).slice(0, -1);
-      const tint = day.band ? `${tone(day.band)}26` : 'transparent';
       return <View key={day.key} testID={`day-${day.key}`} accessible accessibilityLabel={label(day)}
-        style={[styles.cell, styles.day, { backgroundColor: tint, borderColor: day.status === 'recorded' ? 'transparent' : theme.line },
-          day.status === 'future' && { borderColor: `${theme.fall}66`, borderWidth: 2, borderStyle: 'dashed' }]}>
-        <Text style={{ color: theme.text, fontSize: 12, fontWeight: '700' }}>{day.day}</Text>
+        style={[styles.cell, styles.day, { borderBottomColor: day.band === 'exceeded' ? theme.halt : 'transparent' }]}>
+        <Text style={{ color: day.status === 'future' ? theme.muted : theme.text, fontSize: 12 }}>{day.day}</Text>
         {day.total !== null
-          ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3} style={{ color: theme.text, fontSize: amountSize(amount) }}>{amount}</Text>
-          : <Text style={{ color: theme.muted, fontSize: 12 }}>—</Text>}
+          ? <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}
+            style={{ color: day.band ? tone(day.band) : theme.text, fontSize: amountSize(amount), fontFamily: fonts.number }}>{amount}</Text>
+          : <Text style={{ color: theme.muted, fontSize: 12 }}>{day.status === 'future' ? '' : '—'}</Text>}
       </View>;
     })}
   </View>;
@@ -46,5 +45,6 @@ const styles = StyleSheet.create({
   // 1/7 of the row; a fixed height keeps every week the same size.
   cell: { width: '14.2857%', alignItems: 'center', justifyContent: 'center' },
   weekday: { fontSize: 12, textAlign: 'center', paddingBottom: 6 },
-  day: { height: 58, borderWidth: 1, borderRadius: 8, gap: 1 },
+  // An over-budget day is underlined in the halt color.
+  day: { height: 52, borderBottomWidth: 2, gap: 2 },
 });

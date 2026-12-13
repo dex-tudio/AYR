@@ -3,8 +3,8 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FitAmount } from '../../src/components/FitAmount';
 import { MonthlyCalendar } from '../../src/components/MonthlyCalendar';
-import { Alert, Body, Button, Card, MoreLink } from '../../src/components/ui';
-import { convertAmount, monthBadge } from '../../src/fun';
+import { Alert, Body, Button, MoreLink, Row } from '../../src/components/ui';
+import { convertAmount, monthBadge, tickerTotal } from '../../src/fun';
 import { formatMoney, monthOffsets } from '../../src/ledger/contracts';
 import type { MonthViewState } from '../../src/ledger/contracts';
 import { useActiveMonthRefresh, useActiveRefresh, useLedger, useMonth } from '../../src/state/LedgerProvider';
@@ -34,59 +34,56 @@ export default function Monthly() {
       onPress={() => store.select(target)} style={[styles.nav, { opacity: enabled ? 1 : 0.35 }]}>
       <Text style={{ color: theme.text, fontSize: 24 }}>{mark}</Text>
     </Pressable>;
-  // Same BigInt ratio as the Today gauge; a zero budget reads as full.
-  const percent = !month ? 0 : BigInt(month.budget) === 0n ? 100 : Number(BigInt(month.total) >= BigInt(month.budget) ? 100n : (BigInt(month.total) * 100n) / BigInt(month.budget));
   const refresh = () => { void ledger.store.reload(); void store.reload(); };
-  return <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
+  const plain = (money: string) => formatMoney(money).slice(0, -1);
+  return <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: theme.bg }]}>
     <ScrollView contentContainerStyle={styles.page} refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}>
-      <View style={styles.titleRow}>
-        <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>지갑이 도감</Text>
-        {month && badge && <View style={styles.badge}><Text testID="month-badge" style={styles.badgeText}>칭호: {badge}</Text></View>}
-      </View>
       <View style={styles.monthRow}>
         {nav('이전 달', '‹', offset - 1, month?.canGoPrevious ?? offset > monthOffsets.oldest)}
-        <Text testID="month-title" accessibilityRole="header" style={{ color: theme.text, fontSize: 22, fontWeight: '800' }}>{month?.title ?? '…'}</Text>
+        <Text testID="month-title" accessibilityRole="header" style={[styles.title, { color: theme.text }]}>{month?.title ?? '…'}</Text>
         {nav('다음 달', '›', offset + 1, month?.canGoNext ?? offset < monthOffsets.newest)}
       </View>
       {message && <Alert message={message} onRetry={refresh} />}
       {!month && !message && <View accessibilityRole="progressbar"><Body>기록을 불러오고 있어요.</Body></View>}
       {month && <>
         {message && <Body>마지막으로 불러온 기록이에요.</Body>}
-        <Card title="월 합계">
-          <FitAmount text={formatMoney(month.total)} max={34} testID="month-total" label={`월 합계 ${formatMoney(month.total)}`} fontFamily={fonts.display} />
-          <View accessibilityRole="progressbar" accessibilityLabel="월 예산 대비 지출" accessibilityValue={{ min: 0, max: 100, now: percent }}
-            style={[styles.gauge, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-            <View style={{ width: `${percent}%`, height: '100%', backgroundColor: theme.fall }} />
+        <View style={styles.head}>
+          <View style={styles.titleRow}>
+            <Text accessibilityRole="header" style={[styles.name, { color: theme.text }]}>월 합계</Text>
+            {badge && <View style={[styles.badge, { borderColor: theme.badge }]}>
+              <Text testID="month-badge" numberOfLines={1} style={[styles.badgeText, { color: theme.badge }]}>{badge}</Text>
+            </View>}
           </View>
-          <Text testID="month-budget" style={{ color: theme.muted, fontSize: 16 }}>예산 {formatMoney(month.budget)}</Text>
-          <Text testID="month-remaining" style={{ color: month.overBudget ? theme.halt : theme.fall, fontSize: 16, fontWeight: '700' }}>
-            {formatMoney(month.remaining)} {month.overBudget ? '초과' : '남았어요'}
-          </Text>
-          <Text testID="month-comparison" style={{ color: theme.muted, fontSize: 14, lineHeight: 22 }}>{comparisonText(month.comparison)}</Text>
+          <FitAmount text={tickerTotal(month.total)} max={44} testID="month-total" label={`월 합계 ${formatMoney(month.total)}`}
+            color={month.total === '0' ? theme.flat : theme.fall} fontFamily={fonts.number} />
+          <Text testID="month-comparison" style={{ color: theme.muted, fontSize: 14, lineHeight: 20 }}>{comparisonText(month.comparison)}</Text>
+        </View>
+        <View>
+          <Row label="월 예산" testID="month-budget" value={plain(month.budget)} />
+          <Row label={month.overBudget ? '예산 초과' : '남은 예산'} testID="month-remaining" value={plain(month.remaining)}
+            color={month.overBudget ? theme.halt : theme.text} />
           <Button label="이번 달 예산 바꾸기" onPress={() => router.push('/edit-settings')} />
-        </Card>
-        <Card><MonthlyCalendar month={month} /></Card>
-        <Card title="어떤 날들이었나요?">
-          {month.phraseCounts.map(item => <View key={item.band} testID={`phrase-${item.band}`} style={[styles.row, styles.pill, { backgroundColor: `${tone(item.band)}26`, borderColor: tone(item.band) }]}>
-            <Text style={{ color: tone(item.band), fontSize: 16, flex: 1 }}>{item.phrase}</Text>
-            <Text style={{ color: theme.text, fontSize: 16, fontWeight: '700' }}>{item.days}일</Text>
+        </View>
+        <MonthlyCalendar month={month} />
+        <View>
+          {month.phraseCounts.map(item => <View key={item.band} testID={`phrase-${item.band}`}>
+            <Row label={item.phrase} value={`${item.days}일`} color={tone(item.band)} />
           </View>)}
-        </Card>
-        <Body small>결제가 없는 날은 0원으로 보여요.</Body>
+        </View>
+        <Body small>결제가 없는 날은 0으로 보여요.</Body>
         <MoreLink topic="storage" />
       </>}
     </ScrollView>
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
-  safe: { flex: 1 }, page: { width: '100%', maxWidth: 540, alignSelf: 'center', padding: 16, gap: 20 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 12 },
-  title: { fontSize: 28, fontFamily: fonts.display, fontWeight: '400', flexShrink: 1 },
-  badge: { backgroundColor: '#111111', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, transform: [{ rotate: '3deg' }], flexShrink: 1 },
-  badgeText: { color: '#FFD43B', fontSize: 14, fontFamily: fonts.display, fontWeight: '400' },
-  gauge: { height: 18, borderWidth: 3, borderRadius: 9, overflow: 'hidden' },
-  pill: { borderWidth: 2, borderRadius: 999, paddingHorizontal: 14 },
-  monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  safe: { flex: 1 }, page: { width: '100%', maxWidth: 540, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 24, gap: 20 },
+  monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+  title: { fontSize: 24, fontFamily: fonts.display, fontWeight: '400' },
   nav: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', gap: 12, minHeight: 32, alignItems: 'center' },
+  head: { gap: 4 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 44 },
+  name: { fontSize: 22, fontFamily: fonts.display, fontWeight: '400' },
+  badge: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4, flexShrink: 1 },
+  badgeText: { fontSize: 15, fontFamily: fonts.display, fontWeight: '400' },
 });
