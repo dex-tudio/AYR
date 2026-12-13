@@ -23,6 +23,8 @@ const saveFailure = '저장하지 못했어요. 잠시 뒤 다시 시도해주�
 const fakeToday = '2026-11-11';
 const fakeNextDay = '2026-11-12';
 const fakeInstant = '2026-11-11T03:00:00.000Z';
+// 08:12, 12:40 and 19:05 in Korea on the fake day.
+const seedTimes = ['2026-11-10T23:12:00.000Z', '2026-11-11T03:40:00.000Z', '2026-11-11T10:05:00.000Z'];
 const ignoredReception = '지원하는 결제 문자가 아니어서 지출에 더하지 않았어요.';
 const testReception = '확인용 문자가 도착했어요. 지출에는 더하지 않았어요.';
 
@@ -111,6 +113,8 @@ export class PreviewLedger implements LedgerService {
   private day = fakeToday;
   private carried = 0n;
   private approvals: bigint[];
+  // Arrival time of each approval, same order; null for one saved before times were stored.
+  private times: (string | null)[];
   private onboarded: boolean;
   private interfered = false;
   private saveFailed = false;
@@ -139,6 +143,7 @@ export class PreviewLedger implements LedgerService {
     this.onboarded = scenario !== 'firstStart' && scenario !== 'firstStartSaveFailureOnce';
     this.approvals = scenario === 'empty' ? [] : scenario === 'maximum' ? [BigInt(maximumMoney)]
       : scenario === 'carried' ? [3000n] : [5100n, 8700n, 18600n];
+    this.times = scenario === 'carried' ? [null] : this.approvals.map((_, index) => seedTimes[index] ?? fakeInstant);
     if (scenario === 'carried') this.carried = 12000n;
     // The shortcut called the app with a text that is not a supported payment: shown as the last call, never added.
     if (scenario === 'receptionFailure') { this.lastAttempt = { date: fakeInstant, status: 'ignored', message: ignoredReception }; this.lastReception = fakeInstant; }
@@ -153,14 +158,14 @@ export class PreviewLedger implements LedgerService {
   /** Preview-only hook: the device clock passes midnight. */
   advanceDay() { this.today = fakeNextDay; }
   /** Preview-only hook: a payment notification is added by the shortcut. */
-  receive(amount: string) { this.approvals.push(BigInt(amount)); }
+  receive(amount: string) { this.approvals.push(BigInt(amount)); this.times.push(fakeInstant); }
   /** Preview-only hook: a self-sent confirmation text reaches the shortcut. It is shown as the last call, never added. */
   receiveTest() { this.lastAttempt = { date: fakeInstant, status: 'test', message: testReception }; this.lastReception = fakeInstant; }
 
   private refresh() {
     if (this.day === this.today) return;
     if (this.onboarded) this.records[this.day] = { total: this.total, budget: this.dailyBudget };
-    this.day = this.today; this.approvals = []; this.carried = 0n;
+    this.day = this.today; this.approvals = []; this.times = []; this.carried = 0n;
   }
   private get total() { return this.approvals.reduce((sum, amount) => sum + amount, this.carried); }
   private token() { return `preview:${this.day}:${this.carried}:${this.approvals.join(',')}`; }
@@ -180,7 +185,7 @@ export class PreviewLedger implements LedgerService {
       ledger: unreadable ? null : {
         onboardingCompleted: this.onboarded,
         current: { day: this.day, total: total.toString(), budget: budget.toString(), carriedTotal: this.carried.toString(),
-          approvals: this.approvals.map(String), expectedCurrent: this.token() },
+          approvals: this.approvals.map(String), approvalTimes: [...this.times], expectedCurrent: this.token() },
         settings: { identity: this.identity, dailyBudget: budget.toString(), monthlyBudget: this.monthlyBudget?.toString() ?? null, sources: [...this.sources] },
         lastReception: this.lastReception, lastAttempt: this.lastAttempt,
         phrase: phrases[band], band,
@@ -236,7 +241,7 @@ export class PreviewLedger implements LedgerService {
     if (!valid) return this.fail(messages.invalidAmount);
     if (BigInt(valid) > BigInt(maximumMoney) - this.total) return this.fail(messages.amountOverflow);
     if (this.writeRefused()) return this.fail(saveFailure);
-    this.approvals.push(BigInt(valid));
+    this.approvals.push(BigInt(valid)); this.times.push(fakeInstant);
     return this.done();
   }
   async removeSpending(index: number, expectedCurrent: string): Promise<MutationResult> {
@@ -250,7 +255,7 @@ export class PreviewLedger implements LedgerService {
       return this.fail(messages.spendingChanged);
     }
     if (this.writeRefused()) return this.fail(saveFailure);
-    this.approvals.splice(index, 1);
+    this.approvals.splice(index, 1); this.times.splice(index, 1);
     return this.done();
   }
   async saveSettings(request: SettingsRequest): Promise<MutationResult> {
@@ -281,7 +286,7 @@ export class PreviewLedger implements LedgerService {
       return this.fail(storeMessages.backupFailed, true);
     }
     this.corrupted = false; this.onboarded = false; this.identity = 'student'; this.dailyBudget = 20000n; this.monthlyBudget = null;
-    this.sources = ['kbCheckSMS']; this.approvals = []; this.carried = 0n; this.lastAttempt = null; this.lastReception = null;
+    this.sources = ['kbCheckSMS']; this.approvals = []; this.times = []; this.carried = 0n; this.lastAttempt = null; this.lastReception = null;
     this.records = {}; this.monthBudgets = {};
     return this.done();
   }

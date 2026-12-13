@@ -37,6 +37,41 @@ final class SpendingLedgerTests: XCTestCase {
         return ledger
     }
 
+    func testPaymentTimesFollowTheirApprovals() throws {
+        let now = date("2026-11-04").addingTimeInterval(9 * 3_600)
+        var ledger = onboardedLedger(now)
+        XCTAssertTrue(try ledger.receive(message(5_000), now: now, calendar: calendar))
+        try ledger.addSpending(1_200, expectedDay: "2026-11-04", now: now.addingTimeInterval(120), calendar: calendar)
+        XCTAssertTrue(try ledger.receive(message(3_000), now: now.addingTimeInterval(240), calendar: calendar))
+        XCTAssertEqual(ledger.current.approvalTimes, [now, now.addingTimeInterval(120), now.addingTimeInterval(240)])
+        try ledger.removeSpending(at: 1, expected: ledger.current, now: now.addingTimeInterval(300), calendar: calendar)
+        XCTAssertEqual(ledger.current.approvals, [5_000, 3_000])
+        XCTAssertEqual(ledger.current.approvalTimes, [now, now.addingTimeInterval(240)])
+        let decoded = try JSONDecoder().decode(SpendingLedger.self, from: JSONEncoder().encode(ledger))
+        XCTAssertEqual(decoded.current.approvalTimes, ledger.current.approvalTimes)
+        ledger.refresh(now: date("2026-11-05"), calendar: calendar)
+        XCTAssertEqual(ledger.current.approvalTimes, [])
+    }
+
+    func testCancellationRemovesTheTimeOfTheCancelledApproval() {
+        let first = date("2026-11-04"), second = first.addingTimeInterval(60)
+        var day = DailySpending(day: "2026-11-04")
+        XCTAssertTrue(day.apply(.approval(100), at: first))
+        XCTAssertTrue(day.apply(.approval(200), at: second))
+        XCTAssertTrue(day.apply(.cancellation(100)))
+        XCTAssertEqual(day.approvals, [200])
+        XCTAssertEqual(day.approvalTimes, [second])
+        XCTAssertTrue(day.apply(.approval(300), at: second.addingTimeInterval(0.7)))
+        XCTAssertEqual(day.approvalTimes.last, second, "stored to the second, like the ledger file")
+    }
+
+    func testStoredDayWithoutTimesReadsAsUnknownTimesAndMismatchIsRejected() throws {
+        let old = Data("{\"day\":\"2026-11-03\",\"approvals\":[100,200]}".utf8)
+        XCTAssertEqual(try JSONDecoder().decode(DailySpending.self, from: old).approvalTimes, [nil, nil])
+        let mismatch = Data("{\"day\":\"2026-11-03\",\"approvals\":[100,200],\"approvalTimes\":[0]}".utf8)
+        XCTAssertThrowsError(try JSONDecoder().decode(DailySpending.self, from: mismatch))
+    }
+
     func testSameMessageWithinSixtySecondsIsCountedOnce() throws {
         let now = date("2026-11-04")
         var ledger = onboardedLedger(now)

@@ -206,7 +206,7 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
             lastAttempt = ReceptionAttempt(date: now, status: .overflow)
             throw LedgerError.amountOverflow
         }
-        let changed = current.apply(event)
+        let changed = current.apply(event, at: now)
         lastAttempt = ReceptionAttempt(date: now, status: changed ? .success : .ignored)
         if changed {
             lastReception = now
@@ -222,7 +222,7 @@ public struct SpendingLedger: Codable, Equatable, Sendable {
         guard onboardingCompleted else { throw LedgerError.notConfigured }
         guard expectedDay == current.day else { throw LedgerError.dayChanged }
         guard amount > 0, amount <= maximumMoney else { throw LedgerError.invalidAmount }
-        guard current.apply(.approval(amount)) else { throw LedgerError.amountOverflow }
+        guard current.apply(.approval(amount), at: now) else { throw LedgerError.amountOverflow }
         recordCurrentDay()
     }
 

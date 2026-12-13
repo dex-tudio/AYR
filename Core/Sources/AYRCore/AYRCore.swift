@@ -250,25 +250,32 @@ public struct DailySpending: Codable, Equatable, Sendable {
     /// 기기 현지 날짜 `yyyy-MM-dd`.
     public private(set) var day: String
     public private(set) var approvals: [Int]
+    /// 결제를 받은 시각. `approvals`와 같은 길이이고, 시각을 저장하기 전에 받은 결제는 nil이다.
+    public private(set) var approvalTimes: [Date?]
     public private(set) var carriedTotal: Int
 
     public init(day: String, approvals: [Int] = [], carriedTotal: Int = 0) {
         precondition(validDayKey(day) && validAmounts(approvals, carriedTotal: carriedTotal))
         self.day = day
         self.approvals = approvals
+        self.approvalTimes = Array(repeating: nil, count: approvals.count)
         self.carriedTotal = carriedTotal
     }
 
-    private enum CodingKeys: String, CodingKey { case day, approvals, carriedTotal }
+    private enum CodingKeys: String, CodingKey { case day, approvals, approvalTimes, carriedTotal }
 
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         let day = try values.decode(String.self, forKey: .day)
         let approvals = try values.decode([Int].self, forKey: .approvals)
+        let approvalTimes = try values.decodeIfPresent([Date?].self, forKey: .approvalTimes)
+            ?? Array(repeating: nil, count: approvals.count)
         let carriedTotal = try values.decodeIfPresent(Int.self, forKey: .carriedTotal) ?? 0
-        guard validDayKey(day), validAmounts(approvals, carriedTotal: carriedTotal) else { throw LedgerError.invalidStoredData }
+        guard validDayKey(day), validAmounts(approvals, carriedTotal: carriedTotal),
+              approvalTimes.count == approvals.count else { throw LedgerError.invalidStoredData }
         self.day = day
         self.approvals = approvals
+        self.approvalTimes = approvalTimes
         self.carriedTotal = carriedTotal
     }
 
@@ -282,15 +289,18 @@ public struct DailySpending: Codable, Equatable, Sendable {
     /// 반영했으면 true. 0원 이하는 거부하고, 취소는 오늘 같은 금액의 승인이 있을 때만 1건 차감한다.
     /// 알림에는 원거래 정보가 없어 전날 결제·부분 취소는 차감하지 않는다.
     @discardableResult
-    public mutating func apply(_ event: PaymentEvent) -> Bool {
+    public mutating func apply(_ event: PaymentEvent, at time: Date? = nil) -> Bool {
         switch event {
         case .approval(let amount):
             guard amount > 0, amount <= maximumMoney - total else { return false }
             approvals.append(amount)
+            // 장부 파일은 ISO 8601(초 단위)로 저장한다. 메모리 값도 초로 맞춰야 다시 읽은 값과 같다.
+            approvalTimes.append(time.map { Date(timeIntervalSince1970: $0.timeIntervalSince1970.rounded(.down)) })
             return true
         case .cancellation(let amount):
             guard amount > 0, let index = approvals.lastIndex(of: amount) else { return false }
             approvals.remove(at: index)
+            approvalTimes.remove(at: index)
             return true
         case .test:
             return false
@@ -300,6 +310,7 @@ public struct DailySpending: Codable, Equatable, Sendable {
     mutating func removeApproval(at index: Int) -> Bool {
         guard approvals.indices.contains(index) else { return false }
         approvals.remove(at: index)
+        approvalTimes.remove(at: index)
         return true
     }
 }

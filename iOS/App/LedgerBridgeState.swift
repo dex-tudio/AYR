@@ -122,6 +122,7 @@ enum LedgerBridgeState {
                 "current": ["day": ledger.current.day, "total": String(total), "budget": String(budget),
                             "carriedTotal": String(ledger.current.carriedTotal),
                             "approvals": ledger.current.approvals.map { String($0) },
+                            "approvalTimes": ledger.current.approvalTimes.map { $0.map { ISO8601DateFormatter().string(from: $0) } as Any? ?? NSNull() },
                             "expectedCurrent": try JSONEncoder().encode(ledger.current).base64EncodedString()],
                 "settings": ["identity": ledger.settings.identity.rawValue, "dailyBudget": String(ledger.settings.dailyBudget),
                              "monthlyBudget": ledger.monthlyBudget.map { String($0) } as Any? ?? NSNull(),

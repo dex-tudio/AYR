@@ -233,6 +233,21 @@ test('a mutation result with a malformed amount is rejected as a whole', async (
   assert.deepEqual(current(store).approvals, ['5100', '8700', '18600']);
 });
 
+test('each payment keeps its own time, and a removal takes its time with it', async () => {
+  const store = new LedgerStore(new PreviewLedger());
+  await store.reload();
+  const times = current(store).approvalTimes;
+  assert.equal(times.length, 3);
+  assert.ok(times.every(time => time !== null && !Number.isNaN(Date.parse(time))));
+  assert.equal(await store.removeSpending(0, current(store).expectedCurrent), true);
+  assert.deepEqual(current(store).approvalTimes, times.slice(1));
+});
+
+test('a payment saved before times were stored has no time', async () => {
+  const snapshot = await new PreviewLedger('carried').getSnapshot();
+  assert.deepEqual(snapshot.ledger!.current.approvalTimes, [null]);
+});
+
 test('assertSnapshotMoney checks every amount the spending screens show', async () => {
   const snapshot = await new PreviewLedger('carried').getSnapshot();
   assert.equal(assertSnapshotMoney(snapshot), snapshot);
@@ -243,6 +258,9 @@ test('assertSnapshotMoney checks every amount the spending screens show', async 
     s => { s.metadata.maximumMoney = ''; },
     s => { (s.ledger!.current as { approvals: unknown }).approvals = 'oops'; },
     s => { (s.ledger!.current as { expectedCurrent: unknown }).expectedCurrent = 3; },
+    s => { s.ledger!.current.approvalTimes = []; },
+    s => { s.ledger!.current.approvalTimes[0] = 'yesterday'; },
+    s => { (s.ledger!.current as { approvalTimes: unknown }).approvalTimes = null; },
   ];
   for (const [index, mutate] of cases.entries()) {
     const broken = structuredClone(snapshot);

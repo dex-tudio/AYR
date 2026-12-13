@@ -7,7 +7,11 @@ export type SourceInfo = {
 export type AppSnapshot = {
   ledger: {
     onboardingCompleted: boolean;
-    current: { day: string; total: Money; budget: Money; carriedTotal: Money; approvals: Money[]; expectedCurrent: string };
+    current: {
+      day: string; total: Money; budget: Money; carriedTotal: Money; approvals: Money[];
+      /** When each approval arrived (ISO 8601), same order as approvals; null for one saved before times were stored. */
+      approvalTimes: (string | null)[]; expectedCurrent: string;
+    };
     settings: { identity: string; dailyBudget: Money; monthlyBudget: Money | null; sources: string[] };
     lastReception: string | null;
     lastAttempt: { date: string; status: string; message: string } | null;
@@ -64,8 +68,10 @@ export function assertSnapshotMoney(snapshot: AppSnapshot): AppSnapshot {
   if (!isMoney(snapshot.metadata.maximumMoney)) throw bad();
   const ledger = snapshot.ledger;
   if (ledger) {
-    const { total, budget, carriedTotal, approvals, expectedCurrent } = ledger.current;
+    const { total, budget, carriedTotal, approvals, approvalTimes, expectedCurrent } = ledger.current;
     if (!Array.isArray(approvals) || typeof expectedCurrent !== 'string') throw bad();
+    if (!Array.isArray(approvalTimes) || approvalTimes.length !== approvals.length
+      || !approvalTimes.every(time => time === null || (typeof time === 'string' && !Number.isNaN(Date.parse(time))))) throw bad();
     if (![total, budget, carriedTotal, ...approvals].every(isMoney)) throw bad();
     if (BigInt(total) !== approvals.reduce((sum, amount) => sum + BigInt(amount), BigInt(carriedTotal))) throw bad();
     const { dailyBudget, monthlyBudget } = ledger.settings;
