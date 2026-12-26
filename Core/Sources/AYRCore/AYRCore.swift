@@ -325,7 +325,8 @@ private func validAmounts(_ amounts: [Int], carriedTotal: Int) -> Bool {
     return true
 }
 
-/// KB국민 결제 문자를 해석한다. 확인된 형식은 체크카드 승인뿐이며(2026-11-03), 그 외는 nil.
+/// KB국민 체크카드 문자를 해석한다. 실제 문자로 확인한 승인(2026-11-03)과 취소(2026-12-26)만 해석하고, 그 외는 nil.
+/// 취소는 머리에 카드 끝 4자리가 없고 가게이름 다음 마지막 줄이 `승인취소`다.
 /// ```
 /// [Web발신]
 /// KB국민체크(1234)
@@ -336,11 +337,12 @@ private func validAmounts(_ amounts: [Int], carriedTotal: Int) -> Bool {
 /// ```
 public func parseKBMessage(_ text: String) -> PaymentEvent? {
     let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+    let cancelled = lines.last == "승인취소"
     guard lines.contains(where: { $0.hasPrefix("KB국민체크") }),
-          lines.last?.hasSuffix(" 사용") == true else { return nil }
+          cancelled || lines.last?.hasSuffix(" 사용") == true else { return nil }
     let amounts = lines.compactMap(wonAmount)
     guard amounts.count == 1 else { return nil }
-    return .approval(amounts[0])
+    return cancelled ? .cancellation(amounts[0]) : .approval(amounts[0])
 }
 
 /// 줄바꿈·연속 공백을 공백 하나로 펴고 `[Web발신]` 표식을 뺀다. 카드사 문자는 한 줄/여러 줄 저장이 섞여 있다.

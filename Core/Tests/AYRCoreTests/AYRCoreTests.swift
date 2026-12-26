@@ -219,9 +219,17 @@ final class AYRCoreTests: XCTestCase {
         XCTAssertEqual(parseKBMessage(kbApproval.replacingOccurrences(of: "5,100원", with: "1,234,567원")), .approval(1_234_567))
     }
 
+    func testParsesKBCheckCancellation() {
+        let cancellation = "[Web발신]\nKB국민체크\n홍*동님\n11/03 19:46\n5,100원\n가게이름\n승인취소"
+        XCTAssertEqual(parseKBMessage(cancellation), .cancellation(5_100))
+        XCTAssertEqual(parseKBMessage(cancellation.replacingOccurrences(of: "가게이름", with: "예시PG_승인")), .cancellation(5_100))
+        XCTAssertNil(parseKBMessage(cancellation.replacingOccurrences(of: "승인취소", with: "승인거절:잔액 부족")))
+        // 금액이 둘이면 애매하므로 차감하지 않는다.
+        XCTAssertNil(parseKBMessage(cancellation.replacingOccurrences(of: "5,100원", with: "5,100원\n1,000원")))
+    }
+
     func testRejectsUnknownKBMessages() {
-        // 형식을 확인하지 않은 취소·기타 문자는 합산하지 않는다.
-        XCTAssertNil(parseKBMessage(kbApproval.replacingOccurrences(of: "가게이름 사용", with: "가게이름 취소")))
+        XCTAssertNil(parseKBMessage(kbApproval.replacingOccurrences(of: "가게이름 사용", with: "가게이름")))
         XCTAssertNil(parseKBMessage(kbApproval.replacingOccurrences(of: "KB국민체크", with: "OO은행")))
         XCTAssertNil(parseKBMessage(kbApproval.replacingOccurrences(of: "5,100원\n", with: "")))
         XCTAssertNil(parseKBMessage(kbApproval.replacingOccurrences(of: "5,100원", with: "0원")))

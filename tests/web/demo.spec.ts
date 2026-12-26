@@ -18,7 +18,7 @@ test('example records replace the screens, refuse edits and give the real record
   await page.getByRole('tab', { name: '오늘' }).click();
   await expect(page.getByTestId('news-band')).toHaveText('속보 · 직장인 A씨 19:05 18,000원 매도');
   await expect(page.getByTestId('fall-bar')).toHaveCount(3);
-  await expect(page.getByTestId('reception-status')).toContainText('오늘 쓴 돈에 더했어요');
+  await expect(page.getByTestId('reception-status')).toContainText('오늘 쓴 돈에 반영했어요');
   // Editing the example is refused with a reason, and the list stays the example.
   await page.getByRole('link', { name: '오늘 거래 3건' }).click();
   await page.getByRole('button', { name: '1번째 지출 4,800원 없던 일로' }).click();

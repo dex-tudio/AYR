@@ -53,6 +53,24 @@ final class SpendingLedgerTests: XCTestCase {
         XCTAssertEqual(ledger.current.approvalTimes, [])
     }
 
+    func testKBCancellationMessageRestoresTodaysTotalOnce() throws {
+        let now = date("2026-11-04").addingTimeInterval(9 * 3_600)
+        let cancellation = message(5_000).replacingOccurrences(of: " 사용", with: "\n승인취소")
+        var ledger = onboardedLedger(now)
+        for offset in [0.0, 70] { // 같은 금액의 별도 결제 2건
+            XCTAssertTrue(try ledger.receive(message(5_000), now: now.addingTimeInterval(offset), calendar: calendar))
+        }
+        XCTAssertTrue(try ledger.receive(cancellation, now: now.addingTimeInterval(80), calendar: calendar))
+        XCTAssertFalse(try ledger.receive(cancellation, now: now.addingTimeInterval(90), calendar: calendar)) // 중복 수신
+        XCTAssertEqual(ledger.current.total, 5_000)
+        XCTAssertEqual(ledger.summary(for: now, now: now, calendar: calendar).total, 5_000)
+        // 다음 날 온 취소는 지난 기록도 오늘 합계도 바꾸지 않는다.
+        let tomorrow = now.addingTimeInterval(86_400)
+        XCTAssertFalse(try ledger.receive(cancellation, now: tomorrow, calendar: calendar))
+        XCTAssertEqual(ledger.current.total, 0)
+        XCTAssertEqual(ledger.summary(for: tomorrow, now: tomorrow, calendar: calendar).total, 5_000)
+    }
+
     func testCancellationRemovesTheTimeOfTheCancelledApproval() {
         let first = date("2026-11-04"), second = first.addingTimeInterval(60)
         var day = DailySpending(day: "2026-11-04")

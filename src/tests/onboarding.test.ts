@@ -132,7 +132,7 @@ test('finishing without any reception is not shown as a connection success', asy
 test('only success and test receptions count as connected', async () => {
   const base = (await new PreviewLedger('empty').getSnapshot()).ledger!;
   const attempt = (status: string, message: string) => ({ ...base, lastAttempt: { date: '2026-11-11T03:00:00.000Z', status, message } });
-  assert.equal(describeReception(attempt('success', '오늘 쓴 돈에 더했어요')).success, true);
+  assert.equal(describeReception(attempt('success', '오늘 쓴 돈에 반영했어요')).success, true);
   assert.equal(describeReception(attempt('test', '확인용')).success, true);
   assert.equal(describeReception(attempt('duplicate', '중복')).success, true);
   for (const status of ['ignored', 'overflow', 'notConfigured']) assert.equal(describeReception(attempt(status, '문구')).success, false, status);

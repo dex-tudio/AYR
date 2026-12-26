@@ -238,7 +238,7 @@ test('finishing onboarding without any reception shows no connection success', a
   await expect(page.getByTestId('today-total')).toBeVisible();
   await expect(shown(page, '아직 도착한 결제 문자가 없어요')).toBeVisible();
   await expect(page.getByText('확인용 문자가 도착했어요')).toHaveCount(0);
-  await expect(page.getByText('오늘 쓴 돈에 더했어요')).toHaveCount(0);
+  await expect(page.getByText('오늘 쓴 돈에 반영했어요')).toHaveCount(0);
 });
 
 test('settings show the values and editing changes identity, budget and monthly budget', async ({ page }) => {

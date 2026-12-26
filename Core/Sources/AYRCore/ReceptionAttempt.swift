@@ -5,7 +5,7 @@ public enum ReceptionStatus: String, Codable, Equatable, Sendable {
 
     public var message: String {
         switch self {
-        case .success: "오늘 쓴 돈에 더했어요"
+        case .success: "오늘 쓴 돈에 반영했어요"
         case .duplicate: "같은 결제 알림이 바로 다시 와서 한 번만 반영했어요."
         case .test: "확인용 문자가 도착했어요. 지출에는 더하지 않았어요."
         case .ignored: "지원하는 결제 문자가 아니어서 지출에 더하지 않았어요."

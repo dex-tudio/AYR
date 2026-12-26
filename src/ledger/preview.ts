@@ -217,7 +217,7 @@ export class PreviewLedger implements LedgerService {
   private static example() {
     const example = new PreviewLedger();
     example.approvals = [4800n, 9600n, 18000n]; example.times = [...seedTimes];
-    example.lastAttempt = { date: seedTimes[2], status: 'success', message: '오늘 쓴 돈에 더했어요' }; example.lastReception = seedTimes[2];
+    example.lastAttempt = { date: seedTimes[2], status: 'success', message: '오늘 쓴 돈에 반영했어요' }; example.lastReception = seedTimes[2];
     return example;
   }
   async setDemoMode(on: boolean): Promise<MutationResult> {
